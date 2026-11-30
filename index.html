@@ -690,6 +690,16 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
   color:#FFD23F;text-shadow:0 0 18px rgba(255,210,63,.9),0 4px 0 #8a5a00;animation:shout 1.6s ease-out forwards}
 @keyframes shout{0%{transform:translateX(-50%) scale(.2) rotate(-15deg);opacity:0}20%{transform:translateX(-50%) scale(1.25) rotate(4deg);opacity:1}35%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
 /* ---------- Juegos nuevos ---------- */
+#gBoard .cr-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:360px}
+#gBoard .cr-pick button{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 4px;color:var(--text);font:inherit;font-size:11px;font-weight:800;line-height:1.15;cursor:pointer}
+#gBoard .cr-pick button:hover,#gBoard .cr-pick button:focus-visible{border-color:var(--green)}
+#gBoard .cr-pick i{display:block;width:40px;height:40px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;overflow:hidden}
+#gBoard .cr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+#gBoard .cr-meter{position:relative;width:100%;max-width:340px;height:22px;border-radius:12px;background:linear-gradient(90deg,#FF3B5C,#FFD23F 30%,#FFD23F 70%,#FF3B5C);overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+#gBoard .cr-zone{position:absolute;top:0;bottom:0;background:#39FF88;box-shadow:0 0 12px #39FF88}
+#gBoard .cr-needle{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff}
+#gBoard .cr-turbo{width:100%;max-width:340px;padding:16px;border:none;border-radius:18px;font:inherit;font-family:var(--display);font-size:24px;color:#0B0726;background:linear-gradient(180deg,#7DFFB5,#39FF88);box-shadow:0 6px 0 #1a9c55;touch-action:manipulation;cursor:pointer}
+#gBoard .cr-turbo:active{transform:translateY(4px);box-shadow:0 2px 0 #1a9c55}
 #gBoard canvas.shipcv{background:#000;box-shadow:0 0 0 2px var(--line),0 0 30px rgba(155,92,255,.35)}
 .caza{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:330px}
 .hole{position:relative;aspect-ratio:1;border-radius:50%;border:none;padding:0;overflow:hidden;
@@ -891,6 +901,7 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
       <div class="prize-info">
         <div class="pi-k">🏁 Meta</div><div class="pi-v" id="raceGoalTxt"></div>
         <div class="pi-k">🏆 Premio</div><div class="pi-v" id="racePrizeTxt"></div>
+        <div class="pi-k hidden" id="raceEndK">⏳ Cierre</div><div class="pi-v hidden" id="raceEndTxt"></div>
       </div>
       <img class="prize-img hidden" id="prizeImg" alt="Foto del premio" title="Tocá para agrandar">
     </div>
@@ -922,6 +933,7 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
       </div>
     </div>
     <button class="btn primary pack-btn hidden" id="albOpen">🎁 Abrir sobre</button>
+    <p class="note hidden" id="albNext" style="text-align:center;margin:6px 0 0"></p>
     <div class="alb-tabs" id="albTabs"></div>
     <div id="albDone"></div>
     <div class="alb-ptitle" id="albPTitle"></div>
@@ -1398,6 +1410,7 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
         <option value="memotest">🧠 Memotest Galáctico</option>
         <option value="nave">🚀 Viaje Galáctico (esquivar cosas)</option>
         <option value="caza">👾 Cazá Marcianitos</option>
+        <option value="carrera">🏁 Carrera de Marcianitos</option>
       </select>
       <label for="sArcLevel">Dificultad</label>
       <select class="inp" id="sArcLevel">
@@ -1421,10 +1434,19 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
         <option value="todos">Todos (clientes y socios)</option>
         <option value="socios">Solo socios del club</option>
       </select>
+      <label class="checkrow"><input type="checkbox" id="sAlbFun"> 🎮 Álbum solo por diversión (sin premios por completarlo)</label>
+      <label for="sAlbVisit">🎁 Sobre gratis por visitar la web, cada… (días · 0 = apagado)</label>
+      <input id="sAlbVisit" type="number" inputmode="numeric" min="0" max="60" placeholder="3">
+      <div id="albPrizeFields">
       <label for="sAlbPagePrize">Premio por página completa</label>
       <input id="sAlbPagePrize" type="text" maxlength="80" placeholder="Ej: ¡Un marcianito gratis!">
       <label for="sAlbPrize">Premio por álbum completo</label>
       <input id="sAlbPrize" type="text" maxlength="80" placeholder="Ej: ¡Un Pack Galaxia + sorpresa!">
+      </div>
+      <div class="two" style="margin-top:10px;align-items:end">
+        <div><label for="sRainN">🌧️ Lluvia de sobres: ¿a cuántos tripulantes al azar?</label><input id="sRainN" type="number" inputmode="numeric" min="1" max="200" value="10"></div>
+        <button class="btn ghost" id="rainGo" type="button">🌧️ Mandar lluvia de sobres</button>
+      </div>
       <p class="note">Cada pedido entregado da 1 sobre con 3 figuritas. Al canjear 5 stickers llega un sobre dorado con 5. Con 3 repetidas se cambia por un sobre nuevo.</p>
     </div>
     <div class="panel">
@@ -1441,6 +1463,8 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
       <p class="note">Poné 0 si querés que solo Santi pueda sumar socios.</p>
       <label for="sRaceGoal">Meta (marcianitos para ganar)</label>
       <input id="sRaceGoal" type="number" inputmode="numeric" min="5" max="1000">
+      <label for="sRaceEnd">Cierre (opcional): si nadie llega a la meta, gana el que más tenga ese día</label>
+      <input id="sRaceEnd" type="date">
       <label for="sRacePrize">Premio</label>
       <input id="sRacePrize" type="text" maxlength="80" placeholder="Ej: ¡Un Pack Galaxia gratis!">
       <label>Imagen del premio (opcional)</label>
@@ -2732,12 +2756,13 @@ function renderSettings(){
   $('sArcReward').value = c.arcadeReward || 'sticker'; $('sArcPeriod').value = c.arcadePeriod || 'semana'; $('sArcFor').value = c.arcadeFor || 'todos';
   $('sAlbumOn').checked = c.albumOn !== false; $('sAlbumFor').value = c.albumFor || 'todos';
   $('sAlbPagePrize').value = c.albumPagePrize || ''; $('sAlbPrize').value = c.albumPrize || '';
+  $('sAlbFun').checked = c.albumFun !== false; $('sAlbVisit').value = c.albumVisitDays ?? 3; $('albPrizeFields').classList.toggle('hidden', c.albumFun !== false);
   $('sLogoOnly').checked = !!c.logoOnly; $('sStoreName').value = c.storeName || ''; $('sStorePill').value = c.storePill || '';
   $('sStoreTagline').value = c.storeTagline || ''; $('sStoreLine').value = c.storeLine || ''; $('sDeliveryArea').value = c.deliveryArea || '';
   loadPvRaceForm();
   const lg = c.legal || {}; $('sLgOrg').value = lg.org || ''; $('sLgId').value = lg.id || ''; $('sLgAddr').value = lg.addr || ''; $('sLgSince').value = lg.since || '';
   const so = c.social || {}; $('sWaCh').value = so.wach || ''; $('sIg').value = so.ig || ''; $('sFb').value = so.fb || ''; $('sTt').value = so.tt || ''; $('sWeb').value = so.web || '';
-  $('sRaceOn').checked = c.raceOn !== false; $('sRaceGoal').value = c.raceGoal || 100; $('sRacePrize').value = c.racePrize || '';
+  $('sRaceOn').checked = c.raceOn !== false; $('sRaceGoal').value = c.raceGoal || 100; $('sRaceEnd').value = c.raceEnd || ''; $('sRacePrize').value = c.racePrize || '';
   renderPrizeAdmin();
   $('raceStartNote').textContent = c.raceStart ? `Carrera actual desde el ${prettyDate(isoDay(c.raceStart))}. Cuentan los marcianitos entregados desde ese día.` : 'Cuentan todos los marcianitos entregados con tarjeta.';
   pickEmoji = c.goalEmoji;
@@ -2777,11 +2802,12 @@ $('setSave').addEventListener('click', () => {
     arcadeOn:$('sArcOn').checked, arcadeGame:$('sArcGame').value, arcadeLevel:$('sArcLevel').value,
     arcadeReward:$('sArcReward').value, arcadePeriod:$('sArcPeriod').value, arcadeFor:$('sArcFor').value,
     albumOn:$('sAlbumOn').checked, albumFor:$('sAlbumFor').value, albumPagePrize:$('sAlbPagePrize').value.trim().slice(0,80), albumPrize:$('sAlbPrize').value.trim().slice(0,80),
+    albumFun:$('sAlbFun').checked, albumVisitDays:Math.max(0, Math.min(60, parseInt($('sAlbVisit').value, 10) || 0)),
     logoOnly:$('sLogoOnly').checked, storeName:$('sStoreName').value.trim().slice(0,30) || 'AREA 51', storePill:$('sStorePill').value.trim().slice(0,16),
     storeTagline:$('sStoreTagline').value.trim().slice(0,50), storeLine:$('sStoreLine').value.trim().slice(0,60), deliveryArea:$('sDeliveryArea').value.trim().slice(0,60),
     legal:{org:$('sLgOrg').value.trim().slice(0,60), id:$('sLgId').value.trim().slice(0,20), addr:$('sLgAddr').value.trim().slice(0,80), since:$('sLgSince').value || ''},
     social:{wach:$('sWaCh').value.trim().slice(0,200), ig:$('sIg').value.trim().slice(0,100), fb:$('sFb').value.trim().slice(0,100), tt:$('sTt').value.trim().slice(0,100), web:$('sWeb').value.trim().slice(0,200)},
-    raceOn:$('sRaceOn').checked, raceGoal:rg, racePrize:$('sRacePrize').value.trim().slice(0,80)
+    raceOn:$('sRaceOn').checked, raceGoal:rg, raceEnd:$('sRaceEnd').value || '', racePrize:$('sRacePrize').value.trim().slice(0,80)
   });
   syncCombos(); renderComboList();
   save(); pushConfig(); refreshShop(); renderRace(); renderAlbum(); renderArcade(); setTimeout(fetchComp, 800); toast(sb ? '✅ Guardado y publicado para los clientes' : '✅ Cambios guardados');
@@ -4553,6 +4579,7 @@ const GAMES = {
   memotest:{n:'Memotest Galáctico', e:'🧠', how:'Encontrá los pares de personajes galácticos con la menor cantidad de intentos.'},
   nave:{n:'Viaje Galáctico', e:'🚀', how:'Manejá tu nave y esquivá meteoritos, planetas y marcianos. ⭐ te da turbo. ¡Llegá a la meta antes de que se acabe el tiempo!'},
   caza:{n:'Cazá Marcianitos', e:'👾', how:'Tocá los marcianitos que salen de los cráteres. ¡Ojo con los meteoritos ☄️! Llegá al puntaje antes de que termine el tiempo.'},
+  carrera:{n:'Carrera de Marcianitos', e:'🏁', how:'Elegí tu marcianito y corré contra otros 4 entre los planetas. Tocá TURBO cuando la aguja esté en la zona verde. ¡Llegá primero!'},
 };
 let gameStat = null, gameState = null;
 function isoWeek(d = new Date()){
@@ -4608,13 +4635,13 @@ function startGame(){
     if(gameState.limit && el >= gameState.limit) gameLost('⏰ ¡Se acabó el tiempo! Probá de nuevo.');
   }, 250);
   if($('gameOverlay').classList.contains('hidden')) open('gameOverlay');   // primero se abre, así el tablero sabe cuánto mide
-  ({laberinto:mazeStart, memotest:memoStart, nave:shipStart, caza:cazaStart})[key]();
+  ({laberinto:mazeStart, memotest:memoStart, nave:shipStart, caza:cazaStart, carrera:crStart})[key]();
 }
 function addMove(){ gameState.moves++; $('gMoves').textContent = gameState.key === 'memotest' ? `🔁 ${gameState.moves} intentos` : `👣 ${gameState.moves}`; }
 async function gameWon(){
   if(gameState.done) return;
   gameState.done = true; clearInterval(gameState.tick);
-  if(ship) cancelAnimationFrame(ship.raf); if(caza) clearTimeout(caza.t);
+  if(ship) cancelAnimationFrame(ship.raf); if(caza) clearTimeout(caza.t); if(cr) cancelAnimationFrame(cr.raf);
   const ms = Date.now() - gameState.t0, t = fmtT(ms);
   const prev = bestTime(); const prevMs = prev ? prev.split(':').reduce((a, x) => a * 60 + Number(x), 0) * 1000 : Infinity;
   if(ms < prevMs){ try{ localStorage.setItem(bestKey(), t); }catch(e){} }
@@ -4635,6 +4662,7 @@ $('gameOverlay').addEventListener('click', e => { if(e.target.closest('[data-clo
 function stopGames(){
   if(ship){ cancelAnimationFrame(ship.raf); ship = null; }
   if(caza){ clearTimeout(caza.t); caza = null; }
+  if(cr){ cancelAnimationFrame(cr.raf); clearTimeout(cr.cd); cr = null; }
 }
 function gameLost(msg){
   if(!gameState || gameState.done) return;
@@ -4747,6 +4775,135 @@ function flashGame(c){ const b = $('gBoard'); b.style.transition = 'none'; b.sty
     if(d){ e.preventDefault(); ship.tx = Math.max(-1.1, Math.min(1.1, ship.tx + d[0])); ship.ty = Math.max(-.8, Math.min(.8, ship.ty + d[1])); }
   });
 })();
+
+/* --- Carrera de Marcianitos (5 naves, circuito entre planetas, turbo con timing) --- */
+let cr = null;
+const crShort = n => { const w = String(n).split(/[\s\/]+/).filter(x => x.length > 2); const up = w.find(x => x === x.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(x)); const t = up || w.sort((a, b) => b.length - a.length)[0] || String(n); return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); };
+const CR_LV = {facil:{laps:2, ai:.9, zone:.28, per:1250}, medio:{laps:3, ai:1, zone:.2, per:1050}, dificil:{laps:3, ai:1.1, zone:.14, per:850}};
+function crStart(){
+  $('dpad').classList.add('hidden'); mz = null; memo = null;
+  gameState.limit = 0;
+  let fl = FLAVORS.filter(f => !state.config.available || state.config.available[f.id]);
+  if(fl.length < 5) fl = fl.concat(FLAVORS.filter(f => !fl.includes(f))); 
+  fl = fl.slice(0, 5);
+  while(fl.length < 5) fl.push({id:'x' + fl.length, name:'Marcianito', e:'👽', c:['#39FF88','#1a9c55']});
+  cr = {fl, cfg:CR_LV[state.config.arcadeLevel || 'medio'] || CR_LV.medio, raf:0, cd:0};
+  $('gMoves').textContent = '🏁 Elegí';
+  $('gMsg').textContent = 'Elegí tu marcianito para la carrera:';
+  $('gBoard').innerHTML = `<div class="cr-pick">${fl.map((f, i) => `<button data-crp="${i}"><i style="background:radial-gradient(circle at 35% 30%,${f.c[0]},${f.c[1]} 75%);${String(f.e).length > 3 ? 'font-size:10px;color:#fff' : ''}">${esc(f.e)}</i>${esc(crShort(f.name))}</button>`).join('')}</div>`;
+}
+function crPath(W, H){
+  const P = [[.5,.13],[.87,.4],[.73,.86],[.27,.86],[.13,.4]].map(([x, y]) => [x * W, y * H]);
+  const pts = [], n = P.length, S = 80;
+  for(let i = 0; i < n; i++){
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    for(let k = 0; k < S; k++){ const t = k / S, t2 = t * t, t3 = t2 * t;
+      pts.push([0, 1].map(j => .5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))); }
+  }
+  const cum = [0]; for(let i = 1; i <= pts.length; i++){ const a = pts[i - 1], b = pts[i % pts.length]; cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  return {P, pts, cum, L:cum[cum.length - 1]};
+}
+function crAt(path, d){
+  const L = path.L; d = ((d % L) + L) % L;
+  let lo = 0, hi = path.cum.length - 1; while(lo < hi - 1){ const m = (lo + hi) >> 1; if(path.cum[m] <= d) lo = m; else hi = m; }
+  const a = path.pts[lo], b = path.pts[(lo + 1) % path.pts.length], seg = path.cum[lo + 1] - path.cum[lo] || 1, t = (d - path.cum[lo]) / seg;
+  return {x:a[0] + (b[0] - a[0]) * t, y:a[1] + (b[1] - a[1]) * t, ang:Math.atan2(b[1] - a[1], b[0] - a[0])};
+}
+function crBegin(me){
+  const W = Math.max(260, Math.min(360, (document.querySelector('#gameOverlay .sheet').clientWidth || 360) - 40)), H = Math.round(W * 1.15);
+  const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1;
+  cv.className = 'shipcv'; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const z = cr.cfg.zone;
+  $('gBoard').innerHTML = `<div class="cr-wrap"></div>`;
+  const wrap = $('gBoard').firstChild; wrap.appendChild(cv);
+  wrap.insertAdjacentHTML('beforeend', `<div class="cr-meter" aria-hidden="true"><div class="cr-zone" style="left:${(50 - z * 50).toFixed(1)}%;width:${(z * 100).toFixed(1)}%"></div><div class="cr-needle"></div></div><button class="cr-turbo" id="crTurbo">🚀 TURBO</button>`);
+  const path = crPath(W, H), base = path.L / 9.5;
+  const stars = Array.from({length:40}, () => [Math.random() * W, Math.random() * H, Math.random() * 1.4 + .3]);
+  cr.ctx = cv.getContext('2d'); cr.ctx.scale(dpr, dpr);
+  Object.assign(cr, {W, H, path, base, stars, me, needle:.5, boostT:0, boostK:1, cool:0, go:false, done:false, finish:[], last:0, fx:[],
+    ships:cr.fl.map((f, i) => ({f, i, d:-i * 3, lane:(i - 2) * 7, v:base * (i === me ? .9 : cr.cfg.ai * (.95 + Math.random() * .1)), nk:1, nt:0, lap:0, fin:0}))});
+  $('gMoves').textContent = `🏁 Vuelta 1/${cr.cfg.laps}`;
+  $('gMsg').textContent = '¡Preparados!';
+  $('crTurbo').addEventListener('pointerdown', e => { e.preventDefault(); crTap(); });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); crTap(); });
+  let n = 3; const tick = () => { if(!cr) return; if(n > 0){ $('gMsg').textContent = `${n}…`; sfx('flip'); n--; cr.cd = setTimeout(tick, 650); } else { $('gMsg').textContent = '¡YA! Tocá TURBO en la zona verde 💚'; sfx('bright'); cr.go = true; gameState.t0 = Date.now(); cr.last = performance.now(); } };
+  tick();
+  cr.raf = requestAnimationFrame(crLoop);
+}
+function crTap(){
+  if(!cr || !cr.go || cr.done || cr.cool > 0) return;
+  const off = Math.abs(cr.needle - .5), z = cr.cfg.zone / 2, me = cr.ships[cr.me];
+  let txt, col;
+  if(off <= z){ cr.boostK = 1.6; cr.boostT = 1.2; txt = '¡TURBO!'; col = '#39FF88'; sfx('bright'); }
+  else if(off <= .2 + z / 2){ cr.boostK = 1.25; cr.boostT = .8; txt = 'Bien'; col = '#FFD23F'; sfx('flip'); }
+  else { cr.boostK = .6; cr.boostT = .6; txt = '¡Uy!'; col = '#FF3B5C'; sfx('tear'); }
+  cr.cool = .45;
+  const p = crAt(cr.path, me.d); cr.fx.push({x:p.x, y:p.y - 18, txt, col, t:0});
+}
+function crShip(ctx, x, y, ang, f, mine){
+  ctx.save(); ctx.translate(x, y);
+  if(mine){ ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fillStyle = 'rgba(57,255,136,.22)'; ctx.fill(); ctx.strokeStyle = '#39FF88'; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.rotate(Math.sin(ang) * .12);
+  const g = ctx.createRadialGradient(-3, -7, 1, 0, -5, 9); g.addColorStop(0, f.c[0]); g.addColorStop(1, f.c[1]);
+  ctx.beginPath(); ctx.ellipse(0, -4, 7, 7, 0, Math.PI, 0); ctx.fillStyle = g; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.globalAlpha = .9; ctx.fillRect(-1.5, -9, 3, 5); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, 4.5, 0, 0, Math.PI * 2); ctx.fillStyle = '#C9CED8'; ctx.fill(); ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1; ctx.stroke();
+  ['#FFD23F', '#39FF88', '#FF4FD8'].forEach((c, k) => { ctx.beginPath(); ctx.arc(-7 + k * 7, 0.5, 1.5, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); });
+  ctx.restore();
+}
+function crLoop(now){
+  if(!cr) return;
+  const dt = Math.min(.05, (now - (cr.last || now)) / 1000); cr.last = now;
+  const {ctx, W, H, path, cfg} = cr, L = path.L;
+  cr.needle = .5 + .5 * Math.sin(now / cfg.per * Math.PI);
+  const nd = document.querySelector('#gBoard .cr-needle'); if(nd) nd.style.left = (cr.needle * 100).toFixed(1) + '%';
+  if(cr.go && !cr.done){
+    cr.cool = Math.max(0, cr.cool - dt); cr.boostT = Math.max(0, cr.boostT - dt); if(!cr.boostT) cr.boostK = 1;
+    cr.ships.forEach(s => {
+      if(s.fin) return;
+      if(s.i !== cr.me){ s.nt -= dt; if(s.nt <= 0){ s.nk = .88 + Math.random() * .24; s.nt = .6 + Math.random() * .8; } }
+      const k = s.i === cr.me ? cr.boostK : s.nk;
+      s.d += s.v * k * dt;
+      const lap = Math.floor(s.d / L);
+      if(lap > s.lap){ s.lap = lap; if(s.i === cr.me && lap < cfg.laps){ $('gMoves').textContent = `🏁 Vuelta ${lap + 1}/${cfg.laps}`; sfx('flip'); } }
+      if(s.d >= L * cfg.laps){ s.fin = cr.finish.length + 1; cr.finish.push(s.i); }
+    });
+    const meS = cr.ships[cr.me];
+    if(meS.fin){
+      cr.done = true;
+      if(meS.fin === 1){ $('gMsg').textContent = '🥇 ¡Ganaste la carrera!'; setTimeout(gameWon, 500); }
+      else setTimeout(() => gameLost(`🏁 Llegaste ${meS.fin}°. ¡Probá de nuevo y usá más turbo verde!`), 500);
+    }
+  }
+  // dibujo
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0726'); bg.addColorStop(1, '#1c0f4a'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  cr.stars.forEach(([x, y, r]) => { ctx.globalAlpha = .4 + .4 * Math.sin(now / 600 + x); ctx.fillStyle = '#fff'; ctx.fillRect(x, y, r, r); }); ctx.globalAlpha = 1;
+  ctx.beginPath(); path.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+  ctx.strokeStyle = 'rgba(155,92,255,.35)'; ctx.lineWidth = 46; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+  const st = crAt(path, 0), nx = -Math.sin(st.ang), ny = Math.cos(st.ang);
+  for(let k = -4; k < 4; k++){ ctx.fillStyle = (k & 1) ? '#fff' : '#111'; ctx.fillRect(st.x + nx * k * 5.5 - 3, st.y + ny * k * 5.5 - 3, 6, 6); }
+  const PL = [['#FF9F1C','#FFD23F'],['#2FA8FF','#39FF88'],['#FF4FD8','#9B5CFF'],['#E5003A','#FF8A3D'],['#C8FF00','#00C853']];
+  path.P.forEach(([x, y], i) => { const g = ctx.createRadialGradient(x - 5, y - 6, 2, x, y, 20); g.addColorStop(0, PL[i][1]); g.addColorStop(1, PL[i][0]);
+    ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    if(i % 2 === 0){ ctx.beginPath(); ctx.ellipse(x, y, 25, 6, -.35, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.stroke(); } });
+  [...cr.ships].sort((a, b) => (a.i === cr.me) - (b.i === cr.me)).forEach(s => {
+    const p = crAt(path, Math.max(0, s.d)), ox = -Math.sin(p.ang) * s.lane, oy = Math.cos(p.ang) * s.lane;
+    if(s.i === cr.me && cr.boostK > 1.3){ ctx.beginPath(); ctx.moveTo(p.x + ox, p.y + oy); ctx.lineTo(p.x + ox - Math.cos(p.ang) * 26, p.y + oy - Math.sin(p.ang) * 26); ctx.strokeStyle = 'rgba(57,255,136,.6)'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.stroke(); }
+    crShip(ctx, p.x + ox, p.y + oy, p.ang, s.f, s.i === cr.me);
+  });
+  // posiciones
+  const order = [...cr.ships].sort((a, b) => (a.fin || 99) - (b.fin || 99) || b.d - a.d), pos = order.findIndex(s => s.i === cr.me) + 1;
+  ctx.font = '800 15px Fredoka, Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = pos === 1 ? '#39FF88' : '#FFD23F';
+  ctx.fillText(cr.go ? `Vas ${pos}°` : '', W / 2, H / 2 - 4);
+  ctx.font = '700 11px Nunito, sans-serif'; ctx.fillStyle = '#d9d3ff';
+  ctx.fillText(order.map((s, k) => `${k + 1}° ${s.i === cr.me ? 'VOS' : crShort(s.f.name)}`).slice(0, 3).join('  ·  '), W / 2, H / 2 + 14);
+  cr.fx = cr.fx.filter(f => (f.t += dt) < .9);
+  cr.fx.forEach(f => { ctx.globalAlpha = 1 - f.t / .9; ctx.font = '800 16px Fredoka, Nunito, sans-serif'; ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y - f.t * 30); }); ctx.globalAlpha = 1;
+  cr.raf = requestAnimationFrame(crLoop);
+}
+$('gBoard').addEventListener('click', e => { const b = e.target.closest('[data-crp]'); if(b && cr && !cr.ctx){ crBegin(Number(b.dataset.crp)); } });
 
 /* --- Cazá Marcianitos --- */
 let caza = null;
@@ -4902,6 +5059,7 @@ const FIGS = [null,
   {n:'Rayo de Limón', e:'🍋'}, {n:'Súper Frutilla', e:'🍓'}, {n:'Agujero Negro', e:'🍫'}, {n:'Vía Láctea', e:'🥛'}, {n:'Marcianito Dorado', e:'🍦', r:'b'}, {n:'Helado Supremo', e:'👑', r:'l'},
 ];
 let album = null, albPage = null, packOpening = null, packNotified = false;
+let visitTried = false, albumNextAt = null;
 const figPage = f => Math.floor((f - 1) / 6);
 function figHTML(f, n){
   const d = FIGS[f], pg = FIG_PAGES[figPage(f)], no = '#' + String(f).padStart(2, '0');
@@ -4913,7 +5071,15 @@ async function fetchAlbum(){
   if(!sb || !cardCode || state.config.albumOn === false){ album = null; renderAlbum(); return; }
   const {data, error} = await sb.rpc('get_album', {p_code: cardCode});
   if(error){ console.warn('Álbum', error); renderAlbum(); return; }
-  album = data || null; renderAlbum();
+  album = data || null;
+  if(album && album.eligible !== false && !visitTried){
+    visitTried = true;
+    const {data:v, error:ve} = await sb.rpc('claim_visit_pack', {p_code: cardCode});
+    if(!ve && v){ albumNextAt = v.next_at || null;
+      if(v.pack){ const {data:d2} = await sb.rpc('get_album', {p_code: cardCode}); if(d2) album = d2;
+        setTimeout(() => { toast('🎁 ¡Sobre gratis por tu visita! Abrilo en tu álbum'); try{ sfx('bright'); }catch(e){} }, 1200); packNotified = true; } }
+  }
+  renderAlbum();
   if(album && album.packs && album.packs.length && !packNotified && navState.screen === 'shop'){
     packNotified = true; const np = album.packs.length;
     setTimeout(() => { if(navState.ov === null) toast(`🎁 ¡Tenés ${np} sobre${np === 1 ? '' : 's'} de figuritas para abrir!`); else packNotified = false; }, 1800);
@@ -4927,11 +5093,18 @@ function renderAlbum(){
   if(!show) return;
   const have = albumCounts(), total = Object.keys(have).length;
   $('albumCount').textContent = `${total}/24`;
-  $('albPagePrize').textContent = c.albumPagePrize || 'Premio sorpresa 🎁';
-  $('albPrize').textContent = c.albumPrize || 'Gran premio sorpresa 🏆';
+  const fun = c.albumFun !== false, vd = Number(c.albumVisitDays ?? 3) || 0;
+  const pr = document.querySelector('#album .prize-info');
+  if(fun) pr.innerHTML = `<div class="pi-k">🎮 Para divertirse</div><div class="pi-v">Completá las 24 figuritas y convertite en Coleccionista Galáctico 🏅</div>
+      <div class="pi-k">🎁 Sobres gratis</div><div class="pi-v">${vd ? `1 cada ${vd === 1 ? 'día' : vd + ' días'} por entrar a la web · ` : ''}en el Arcade y en las lluvias de sobres</div>`;
+  else { pr.innerHTML = '<div class="pi-k">📄 Página completa</div><div class="pi-v" id="albPagePrize"></div><div class="pi-k">🏆 Álbum completo</div><div class="pi-v" id="albPrize"></div>';
+    $('albPagePrize').textContent = c.albumPagePrize || 'Premio sorpresa 🎁'; $('albPrize').textContent = c.albumPrize || 'Gran premio sorpresa 🏆'; }
+  const nx = $('albNext'); nx.classList.toggle('hidden', !(fun && albumNextAt && vd));
+  if(albumNextAt && vd){ const ms = Date.parse(albumNextAt) - Date.now(), h = Math.ceil(ms / 3600000);
+    nx.textContent = ms <= 0 ? '🎁 ¡Ya tenés otro sobre gratis! Recargá la página' : `⏳ Próximo sobre gratis por visita en ${h > 36 ? Math.ceil(h / 24) + ' días' : h + ' h'}`; }
   const eligible = album ? album.eligible !== false : (c.albumFor || 'todos') === 'todos' || isMember();
   $('albumSub').innerHTML = !eligible ? '🔒 El álbum es solo para socios del club.'
-    : album ? 'Cada pedido entregado te da un <b>sobre con 3 figuritas</b>. Al canjear tus 5 stickers llega un <b>sobre dorado</b> con 5.'
+    : album ? (fun ? `Juntá las figuritas por diversión 🎮 Te llegan <b>sobres gratis</b>${vd ? ` cada ${vd === 1 ? 'día' : vd + ' días'} por entrar` : ''}, en los juegos y en las lluvias de sobres. Cada pedido entregado también trae uno.` : 'Cada pedido entregado te da un <b>sobre con 3 figuritas</b>. Al canjear tus 5 stickers llega un <b>sobre dorado</b> con 5.')
     : 'Hacé tu pedido: cuando Santi lo entrega te llega tu <b>primer sobre de figuritas</b> 🎁';
   const pageDone = p => [1,2,3,4,5,6].every(i => have[p * 6 + i]);
   if(albPage === null){ albPage = 0; for(let p = 0; p < 4; p++){ if(!pageDone(p)){ albPage = p; break; } } }
@@ -4941,8 +5114,8 @@ function renderAlbum(){
   }).join('');
   $('albPTitle').textContent = `${FIG_PAGES[albPage].e} ${FIG_PAGES[albPage].t}`;
   $('albGrid').innerHTML = [1,2,3,4,5,6].map(i => { const f = albPage * 6 + i; return figHTML(f, have[f] || 0); }).join('');
-  $('albDone').innerHTML = total === 24 ? `<div class="alb-done">🏆 ¡ÁLBUM COMPLETO! Avisale a Santi para tu premio: ${esc(c.albumPrize || 'gran premio')}</div>`
-    : pageDone(albPage) ? `<div class="alb-done">✅ ¡Página completa! Avisale a Santi para tu premio: ${esc(c.albumPagePrize || 'premio')}</div>` : '';
+  $('albDone').innerHTML = total === 24 ? `<div class="alb-done">${fun ? '🏆 ¡ÁLBUM COMPLETO! Sos Coleccionista Galáctico 🏅' : `🏆 ¡ÁLBUM COMPLETO! Avisale a Santi para tu premio: ${esc(c.albumPrize || 'gran premio')}`}</div>`
+    : pageDone(albPage) ? `<div class="alb-done">${fun ? '✅ ¡Página completa! Vas por la próxima 🚀' : `✅ ¡Página completa! Avisale a Santi para tu premio: ${esc(c.albumPagePrize || 'premio')}`}</div>` : '';
   const packs = album && album.packs || [], btn = $('albOpen');
   const chip = $('packChip');
   chip.classList.toggle('hidden', !packs.length || $('shop').classList.contains('hidden'));
@@ -4971,7 +5144,7 @@ function startPack(){
   const gold = packOpening.kind === 'dorado';
   $('pack').className = 'pack' + (gold ? ' gold' : '');
   $('packBrand').textContent = brandName();
-  $('packKind').textContent = gold ? 'SOBRE DORADO · 5 FIGURITAS' : packOpening.kind === 'cambio' ? 'SOBRE DE CAMBIO' : packOpening.kind === 'regalo' ? 'SOBRE DE REGALO 🎁' : packOpening.kind === 'familiar' ? 'SOBRE DE REGALO DEL COMBO 🎁' : 'FIGURITAS GALÁCTICAS';
+  $('packKind').textContent = gold ? 'SOBRE DORADO · 5 FIGURITAS' : packOpening.kind === 'cambio' ? 'SOBRE DE CAMBIO' : packOpening.kind === 'regalo' ? 'SOBRE DE REGALO 🎁' : packOpening.kind === 'visita' ? 'SOBRE GRATIS POR TU VISITA 🛸' : packOpening.kind === 'lluvia' ? '¡LLUVIA DE SOBRES! 🌧️' : packOpening.kind === 'familiar' ? 'SOBRE DE REGALO DEL COMBO 🎁' : 'FIGURITAS GALÁCTICAS';
   $('t-pack').textContent = gold ? '¡Sobre dorado!' : '¡Sobre de figuritas!';
   $('pack').classList.remove('hidden', 'torn', 'shake'); $('packCards').classList.add('hidden'); $('packCards').innerHTML = '';
   $('packText').textContent = 'Tocá el sobre para abrirlo';
@@ -5133,6 +5306,8 @@ function renderRace(){
   if(!show) return;
   const rows = race.rows || [], me = race.me;
   $('raceGoalTxt').textContent = `${goal} marcianitos`;
+  { const re = state.config.raceEnd || ''; $('raceEndK').classList.toggle('hidden', !re); $('raceEndTxt').classList.toggle('hidden', !re);
+    $('raceEndTxt').textContent = re ? `${re.split('-').reverse().join('/')} · si nadie llega, gana el que más tenga` : ''; }
   $('racePrizeTxt').textContent = c.racePrize || 'Premio sorpresa 🎁';
   const pimg = $('prizeImg');
   if(c.racePrizeImg){ if(pimg.getAttribute('src') !== c.racePrizeImg) pimg.src = c.racePrizeImg; pimg.classList.remove('hidden'); }
@@ -5575,6 +5750,19 @@ function renderPvRaceAdmin(){
     pvShare('Posiciones de la carrera', 'Para mandarle a los comercios o publicar en el canal:', txt, false);
   };
 }
+$('sAlbFun').addEventListener('change', () => $('albPrizeFields').classList.toggle('hidden', $('sAlbFun').checked));
+$('rainGo').addEventListener('click', async () => {
+  const n = Math.max(1, Math.min(200, parseInt($('sRainN').value, 10) || 0));
+  if(!confirm(`¿Mandar un sobre sorpresa a ${n} tripulante${n === 1 ? '' : 's'} al azar?`)) return;
+  $('rainGo').disabled = true;
+  const {data, error} = await sb.rpc('rain_packs', {p_n: n});
+  $('rainGo').disabled = false;
+  if(error){ console.warn(error); return toast('⚠️ No se pudo. ¿Corriste supabase-album-diversion.sql?'); }
+  const k = data && data.count || 0;
+  if(!k) return toast('No hay tripulantes con álbum todavía');
+  const txt = `🌧️🎁 ¡LLUVIA DE SOBRES en AREA 51! 🛸\n\nAcabamos de mandar sobres de figuritas GRATIS a ${k} tripulante${k === 1 ? '' : 's'} al azar 👽\n\nEntrá a tu tarjeta y fijate si te tocó: ${siteUrl()}\n¿Todavía no tenés tarjeta? Sacala gratis: ${siteUrl()}/?qr=1`;
+  pvShare(`🌧️ ¡${k} sobres enviados!`, `Les tocó a: ${esc((data.names || []).slice(0, 12).join(', '))}${k > 12 ? '…' : ''}.<br>Texto para avisar en el canal:`, txt, true);
+});
 $('pvRaceSave').addEventListener('click', () => {
   const c = state.config;
   const ns = $('pvRaceStart').value || '', ne = $('pvRaceEnd').value || '';
@@ -5696,20 +5884,21 @@ function legalHTML(){
     H('3. Tarjeta, stickers y marcianito gratis'),
     P(unit ? `3.1. Cada <b>marcianito entregado</b> con tarjeta suma 1 sticker galáctico, igual que en el Pasaporte de los comercios. Si un pedido incluye un combo con descuento, el combo suma 1 sticker y cada marcianito suelto suma 1.`
            : `3.1. Cada <b>pedido entregado</b> con tarjeta suma 1 sticker galáctico, con los límites que indica la tienda.`),
-    P(`3.2. El sticker se acredita cuando el pedido se entrega, no cuando se manda. La compra mínima para sumar es la que indica la tienda.`),
+    P(`3.2. ${unit ? 'Es la promo <b>5 + 1</b>: igual en la web y en los comercios, al mismo precio. ' : ''}El sticker se acredita cuando el pedido se entrega, no cuando se manda. La compra mínima para sumar es la que indica la tienda.`),
     P(`3.3. Las tarjetas nuevas reciben 1 sticker de bienvenida.`),
     P(`3.4. <b>Con 5 stickers se canjea 1 marcianito gratis</b>, del sabor disponible que elijas. Se entrega con el próximo pedido o en una entrega acordada.`),
     P(`3.5. Los stickers son personales: no se transfieren entre tarjetas, no se venden y no se cambian por dinero.`),
     P(`3.6. Canjear stickers no descuenta lo ya sumado en la Competencia ni en la Carrera.`),
     H('4. Álbum Galáctico (sin obligación de compra)'),
-    `<div class="lg-free">${P(`4.1. <b>Sin obligación de compra.</b> Se puede participar del álbum sin comprar: (a) jugando al Arcade del club, que da sobres como premio; o (b) pidiendo 1 sobre gratis por semana por WhatsApp a ${wa}, con el nombre de tu tarjeta. Los sobres gratis tienen las mismas chances que los demás.`)}</div>`,
-    P(`4.2. Cada pedido entregado da 1 sobre con 3 figuritas al azar. Algunos packs indicados en la web dan sobres extra. Al canjear 5 stickers llega un sobre dorado con 5 figuritas.`),
+    `<div class="lg-free">${P(`4.1. <b>Sin obligación de compra.</b> Se puede participar del álbum sin comprar: (a) jugando al Arcade del club, que da sobres como premio; (b) ${Number(c.albumVisitDays ?? 3) ? `entrando a la web con tu tarjeta, que da 1 sobre gratis cada ${Number(c.albumVisitDays ?? 3)} días` : `pidiendo 1 sobre gratis por semana por WhatsApp a ${wa}`}; o (c) en las lluvias de sobres. Los sobres gratis tienen las mismas chances que los demás.`)}</div>`,
+    P(`4.2. Cada pedido entregado por la web da 1 sobre con 3 figuritas al azar. Al canjear 5 stickers llega un sobre dorado con 5 figuritas.`),
     P(`4.3. Con 3 figuritas repetidas se pide un sobre nuevo.`),
-    P(`4.4. Completar una página da: <b>${esc(c.albumPagePrize || 'el premio que indica la web')}</b>. Completar el álbum da: <b>${esc(c.albumPrize || 'el premio que indica la web')}</b>.`),
+    P(c.albumFun !== false ? `4.4. El álbum es <b>solo por diversión</b>: completarlo no da premios en productos ni en dinero; solo el título digital de Coleccionista Galáctico. Además de los sobres por pedido, hay sobres gratis${Number(c.albumVisitDays ?? 3) ? ` (1 cada ${Number(c.albumVisitDays ?? 3)} días por entrar a la web)` : ''}, en los juegos y en las "lluvias de sobres" que el Organizador manda a tarjetas elegidas al azar.`
+      : `4.4. Completar una página da: <b>${esc(c.albumPagePrize || 'el premio que indica la web')}</b>. Completar el álbum da: <b>${esc(c.albumPrize || 'el premio que indica la web')}</b>.`),
     P(`4.5. Las figuritas son digitales, quedan en tu tarjeta y no se intercambian entre tarjetas.`),
     H('5. Competencia de Stickers y Carrera Galáctica'),
     P(`En las dos gana quien más junta: no hay sorteo ni azar.`),
-    P(`5.1. <b>Competencia:</b> gana quien tenga más stickers ganados desde su inicio hasta la fecha de cierre. <b>Carrera:</b> gana quien llegue primero a la meta de marcianitos entregados con tarjeta. Quién participa, el premio y las fechas se muestran en la web antes de empezar. Si una competencia no tiene fecha de cierre, se anuncia con al menos 7 días de aviso.`),
+    P(`5.1. <b>Competencia:</b> gana quien tenga más stickers ganados desde su inicio hasta la fecha de cierre${c.compEnd ? ` (<b>${esc(c.compEnd.split('-').reverse().join('/'))}</b>)` : ''}. <b>Carrera:</b> gana quien llegue primero a la meta de ${Number(c.raceGoal) || 100} marcianitos entregados con tarjeta${c.raceEnd ? `; si nadie llega antes del <b>${esc(c.raceEnd.split('-').reverse().join('/'))}</b>, gana quien tenga más ese día` : ''}. Quién participa, el premio y las fechas se muestran en la web antes de empezar. Si una competencia no tiene fecha de cierre, se anuncia con al menos 7 días de aviso.`),
     P(`5.2. <b>Empates:</b> en la Competencia gana quien llegó primero a esa cantidad; en la Carrera, quien tuvo el primer pedido entregado que alcanzó la meta.`),
     P(`5.3. Los talones del Pasaporte Galáctico cargados por el Organizador suman a la Competencia y a la Carrera.`),
     P(`5.4. En los rankings se muestra solo el nombre con la inicial del apellido y el avatar. Quien no quiera aparecer puede pedir que lo oculten y sigue participando.`),
@@ -5719,10 +5908,12 @@ function legalHTML(){
     P(`6.2. Ganar un juego da el premio que indica la web (1 sticker o 1 sobre), una vez por el período que indique la web, a quien tiene tarjeta.`),
     P(`6.3. El Gran Premio en Vivo es una carrera en tiempo real que abre el Organizador. Es gratis y el premio de cada sala se anuncia antes de empezar. Si hay empate, se juega un desempate.`),
     P(`6.4. Un premio ganado con trampas, errores del juego o varias tarjetas se anula.`),
-    H('7. Pasaporte Galáctico en comercios'),
-    P(`7.1. En los puntos de venta, cada marcianito comprado da un sticker de sabor para pegar en el Pasaporte de papel.`),
-    P(`7.2. Con 5 stickers, el comercio da 1 marcianito gratis, anota tu nombre en el talón y se lo queda.`),
-    P(`7.3. El Organizador carga los talones en el club: cada uno suma 5 stickers a la Competencia y 5 marcianitos a la Carrera a tu nombre. Si no tenés tarjeta, se te crea una. Un talón sin nombre, ilegible o adulterado no se carga.`),
+    H('7. Cartón 5+1 y Pasaporte Galáctico en comercios'),
+    P(`7.1. En los puntos de venta, cada marcianito comprado suma 1 sticker en el cartón 5+1 de papel (o en el Pasaporte Galáctico, cuando el comercio lo tenga).`),
+    P(`7.2. Con 5 stickers, el comercio te da 1 marcianito gratis. Anotás tu nombre <b>igual que en tu tarjeta de la web</b> y el cartón queda en el comercio.`),
+    P(`7.3. El Organizador carga los cartones en el club: cada uno suma 5 stickers a la Competencia y 5 marcianitos a la Carrera a tu nombre (no se canjean de nuevo, porque el gratis ya lo recibiste). Si no tenés tarjeta, se te crea una. Un cartón sin nombre, ilegible o adulterado no se carga.`),
+    H('7 bis. Puntos de venta'),
+    P(`Los comercios no compiten por los premios de los clientes. Tienen su propio programa de puntos y su propia Carrera de Naves Mayoristas, con premios y fechas que se publican en el portal de cada comercio.`),
     H('8. Premios'),
     P(`8.1. Los premios son los que muestra la web en cada momento. Las fotos son ilustrativas: si un premio no está disponible, se cambia por uno de valor igual o mayor.`),
     P(`8.2. El Organizador avisa al ganador por WhatsApp o por la web, y el premio se entrega en la Comarca Andina, en la próxima entrega o en un lugar y horario acordados.`),
