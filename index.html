@@ -5021,7 +5021,7 @@ function sjMove(d){
   sj.fromX = sj.x; sj.fromRow = sj.row; sj.toX = nx; sj.row = nr; sj.hop = .12;
   try{ sfx('flip'); }catch(e){}
 }
-function sjGapAt(L, x){ const w = SJ_COLS + 2; return L.gaps.find(g => { const gx = ((g.x % w) + w) % w - 1; return x - .5 >= gx - .18 && x + .5 <= gx + L.gw + .18; }); }
+function sjGapAt(L, x){ const w = SJ_COLS + 2, pc = x + .5; return L.gaps.find(g => { const gx = ((g.x % w) + w) % w - 1; return [gx, gx - w, gx + w].some(q => pc - .3 >= q - .08 && pc + .3 <= q + L.gw + .08); }); }
 function sjDie(msg){
   if(!sj || sj.dead) return;
   sj.lives--; sj.dead = .9; sjHud(); try{ sfx('tear'); }catch(e){}
@@ -5038,8 +5038,13 @@ function sjLoop(now){
   if(sj.dead > 0){ sj.dead -= dt; if(sj.dead <= 0 && !sj.done){ sj.x = 4; sj.row = SJ_ROWS - 1; sj.hop = 0; $('gMsg').textContent = '¡Otra vez! Pasá justo por el agujero 👀'; } }
   else if(!sj.done){
     if(sj.hop > 0){ sj.hop -= dt; const t = Math.max(0, 1 - sj.hop / .12); sj.x = sj.fromX + (sj.toX - sj.fromX) * t; if(sj.hop <= 0){ sj.hop = 0; sj.x = sj.toX; } }
-    const L = lanes[sj.row];
-    if(sj.hop === 0){
+    const L = lanes[sj.row], landed = sj.hop === 0 || sj.hop < .06;   // a mitad del salto ya cuenta como que llegaste
+    if(L && L.t === 'obj' && landed){
+      const pc = sj.x + .5;
+      if(L.objs.some(o => { const ox = ((o.x % wrap) + wrap) % wrap - 1; for(let k = 0; k < L.len; k++){ const c = ox + k + .5; if([c, c - wrap, c + wrap].some(q => Math.abs(pc - q) < .72)) return true; } return false; }))
+        sjDie('💥 ¡Te pegó un ' + (L.kind === 'sat' ? 'satélite' : 'meteorito') + '!');
+    }
+    if(sj.hop === 0 && !sj.dead){
       if(sj.row === 0){
         const b = sj.bays.find(b => Math.abs(b.c - sj.x) < .45);
         if(!b || b.full) sjDie('💥 ¡Chocaste! Entrá justo en una nave libre');
@@ -5049,9 +5054,7 @@ function sjLoop(now){
       } else if(L && L.t === 'wall'){
         const g = sjGapAt(L, sj.x);
         if(!g) sjDie('💥 ¡Contra el muro! Tenés que pasar justo por el agujero');
-        else { sj.x += L.dir * L.v * dt; if(sj.x < -.2 || sj.x > SJ_COLS - .8) sjDie('💥 ¡El agujero te sacó de la pantalla!'); }
-      } else if(L && L.t === 'obj'){
-        if(L.objs.some(o => { const ox = ((o.x % wrap) + wrap) % wrap - 1; return sj.x + .32 > ox && sj.x - .32 < ox + L.len - 1 + .68; })) sjDie('💥 ¡Te pegó un ' + (L.kind === 'sat' ? 'satélite' : 'meteorito') + '!');
+        else { sj.x += L.dir * L.v * dt; if(sj.x < -.3 || sj.x > SJ_COLS - .7) sjDie('💥 ¡El agujero te sacó de la pantalla!'); }
       }
     }
   }
