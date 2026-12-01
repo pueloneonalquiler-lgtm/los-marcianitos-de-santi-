@@ -5023,7 +5023,7 @@ function sjMove(d){
 }
 function sjGapAt(L, x){ const w = SJ_COLS + 2, pc = x + .5; return L.gaps.find(g => { const gx = ((g.x % w) + w) % w - 1; return [gx, gx - w, gx + w].some(q => pc - .3 >= q - .08 && pc + .3 <= q + L.gw + .08); }); }
 function sjDie(msg){
-  if(!sj || sj.dead) return;
+  if(!sj || sj.dead > 0 || sj.done) return;
   sj.lives--; sj.dead = .9; sjHud(); try{ sfx('tear'); }catch(e){}
   sj.fx.push({x:sj.x, row:sj.row, t:0});
   $('gMsg').textContent = msg;
@@ -5035,7 +5035,7 @@ function sjLoop(now){
   const {ctx, CS, W, H, lanes} = sj, wrap = SJ_COLS + 2;
   // mover carriles
   lanes.forEach(L => { if(!L) return; if(L.t === 'wall') L.gaps.forEach(g => g.x += L.dir * L.v * dt); else L.objs.forEach(o => o.x += L.dir * L.v * dt); });
-  if(sj.dead > 0){ sj.dead -= dt; if(sj.dead <= 0 && !sj.done){ sj.x = 4; sj.row = SJ_ROWS - 1; sj.hop = 0; $('gMsg').textContent = '¡Otra vez! Pasá justo por el agujero 👀'; } }
+  if(sj.dead > 0){ sj.dead -= dt; if(sj.dead <= 0) sj.dead = 0; if(sj.dead === 0 && !sj.done){ sj.x = 4; sj.row = SJ_ROWS - 1; sj.hop = 0; $('gMsg').textContent = '¡Otra vez! Pasá justo por el agujero 👀'; } }
   else if(!sj.done){
     if(sj.hop > 0){ sj.hop -= dt; const t = Math.max(0, 1 - sj.hop / .12); sj.x = sj.fromX + (sj.toX - sj.fromX) * t; if(sj.hop <= 0){ sj.hop = 0; sj.x = sj.toX; } }
     const L = lanes[sj.row], landed = sj.hop === 0 || sj.hop < .06;   // a mitad del salto ya cuenta como que llegaste
@@ -5044,7 +5044,7 @@ function sjLoop(now){
       if(L.objs.some(o => { const ox = ((o.x % wrap) + wrap) % wrap - 1; for(let k = 0; k < L.len; k++){ const c = ox + k + .5; if([c, c - wrap, c + wrap].some(q => Math.abs(pc - q) < .72)) return true; } return false; }))
         sjDie('💥 ¡Te pegó un ' + (L.kind === 'sat' ? 'satélite' : 'meteorito') + '!');
     }
-    if(sj.hop === 0 && !sj.dead){
+    if(sj.hop === 0 && !(sj.dead > 0)){
       if(sj.row === 0){
         const b = sj.bays.find(b => Math.abs(b.c - sj.x) < .45);
         if(!b || b.full) sjDie('💥 ¡Chocaste! Entrá justo en una nave libre');
