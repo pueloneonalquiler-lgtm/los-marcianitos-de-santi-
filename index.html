@@ -633,6 +633,28 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
 .mcard .fa{background:linear-gradient(135deg,#22D3EE,#9B5CFF 60%,#FF4FD8);border:2px solid #fff;font-family:'Black Ops One',var(--display);color:#fff;font-size:14px}
 .mcard .fb{background:#F4F1FF;border:2px solid #fff;transform:rotateY(180deg);font-size:34px}
 .mcard.ok .fb{background:#C9FFE0;box-shadow:0 0 14px rgba(57,255,136,.7)}
+.rec{margin:14px 0 4px;padding:14px 12px 12px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(170deg,#241760,var(--deep))}
+.rec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.rec-h b{font-family:var(--display);font-size:18px;color:var(--yellow)}
+.rec-h span{font-size:12px;color:var(--muted);font-weight:700}
+.rec-tabs{display:flex;gap:6px;margin-bottom:10px}
+.rec-tabs button{flex:1;padding:7px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.rec-tabs button.on{background:var(--green);border-color:var(--green);color:#0b0726}
+.rec ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rec li{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:14px;background:rgba(255,255,255,.04)}
+.rec li.me{background:rgba(57,255,136,.14);box-shadow:inset 0 0 0 1px rgba(57,255,136,.5)}
+.rec li.p1{background:linear-gradient(90deg,rgba(255,210,63,.22),rgba(255,255,255,.04))}
+.rec .pos{width:26px;text-align:center;font-family:var(--display);font-weight:700;font-size:16px;color:var(--muted)}
+.rec li.p1 .pos,.rec li.p2 .pos,.rec li.p3 .pos{font-size:20px}
+.rec .nm{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec .tm{font-family:var(--display);font-weight:700;color:var(--green)}
+.rec .rdel{border:0;background:transparent;color:var(--muted);font-size:14px;cursor:pointer;padding:2px 4px}
+.rec-me{margin-top:8px;font-size:13px;font-weight:700;color:var(--muted);text-align:center}
+.rec-foot{margin-top:10px;font-size:13px;color:var(--muted);text-align:center;line-height:1.4}
+.rec-foot .mini{margin-top:6px}
+.game-hud #gRecBtn{border:1px solid var(--line);background:rgba(255,210,63,.12);color:var(--yellow);border-radius:999px;padding:3px 12px;font:inherit;font-size:14px;cursor:pointer}
+.arc-gal .champ{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--yellow);margin-top:auto;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.arc-gal .champ .av.sm{width:20px;height:20px;font-size:12px}
 .g-win{text-align:center;font-family:var(--display);font-size:22px;color:var(--green);margin:10px 0 4px}
 /* ---------- Gran Premio en Vivo ---------- */
 .live-banner{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:22px;padding:16px;border-radius:22px;border:2px solid #FF3B5C;
@@ -1757,7 +1779,7 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
 <div class="overlay hidden" id="gameOverlay" role="dialog" aria-modal="true" aria-labelledby="t-game">
   <div class="sheet game-sheet">
     <div class="sheet-head"><h2 id="t-game">Laberinto Galáctico</h2><button class="close" data-close="gameOverlay" aria-label="Salir del juego">✕</button></div>
-    <div class="game-hud"><span id="gTime">⏱️ 0:00</span><span id="gMoves">👣 0</span></div>
+    <div class="game-hud"><span id="gTime">⏱️ 0:00</span><button id="gRecBtn" type="button" aria-label="Ver tabla de récords">🏆 Récords</button><span id="gMoves">👣 0</span></div>
     <div id="gBoard"></div>
     <div class="dpad hidden" id="dpad">
       <button class="up" data-dir="0" aria-label="Arriba">▲</button>
@@ -1768,6 +1790,7 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
     <div id="gWin"></div>
     <p class="sub" id="gMsg" style="text-align:center"></p>
     <button class="btn primary hidden" id="gAgain">🔁 Jugar de nuevo</button>
+    <div id="gRec" class="hidden" aria-live="polite"></div>
   </div>
 </div>
 
@@ -4618,6 +4641,7 @@ function isoWeek(d = new Date()){
   return {y:t.getUTCFullYear(), w:Math.ceil(((t - y0) / 86400000 + 1) / 7)};
 }
 let arcPick = null;
+let recScope = 'periodo', recLeaders = null, recLeadersAt = 0;
 const GAME_LOOK = {laberinto:['#1d3a8a','#3D7BFF','Encontrá la salida'], memotest:['#5a1d6e','#FF4FD8','Encontrá las parejas'], nave:['#14365e','#00E5FF','Esquivá lo que cae'], caza:['#4a3a0a','#FFD23F','Tocá los marcianitos'], carrera:['#0e4a2c','#39FF88','Turbo en la zona verde'], salto:['#3a1d70','#9B5CFF','Pasá por los agujeros'], invasion:['#5e1430','#FF2D78','Disparale a los invasores'], rompe:['#0f4a5a','#7CF7FF','Rompé los bloques de helado'], serpiente:['#2c4a0e','#C8FF00','Armá el tren más largo']};
 function currentGame(){
   const g = state.config.arcadeGame || 'galeria';
@@ -4642,7 +4666,8 @@ function renderArcade(){
     $('arcChip').textContent = `${Object.keys(GAMES).length} juegos`;
     $('arcGal').innerHTML = Object.entries(GAMES).map(([k, g]) => { const lk = GAME_LOOK[k] || ['#2a1c68', '#9B5CFF', ''];
       let b = null; try{ b = localStorage.getItem(`area42-best-${k}-${c.arcadeLevel || 'medio'}`); }catch(e){}
-      return `<button data-arcg="${k}" style="--gc1:${lk[0]};--gc2:${lk[1]}" aria-label="Jugar ${esc(g.n)}">${['invasion','rompe','serpiente'].includes(k) ? '<span class="new">NUEVO</span>' : ''}<span class="ge" aria-hidden="true">${g.e}</span><b>${esc(g.n)}</b><small>${esc(lk[2])}</small>${b ? `<span class="best">🏅 Tu marca: ${esc(b)}</span>` : ''}</button>`; }).join('');
+      return `<button data-arcg="${k}" style="--gc1:${lk[0]};--gc2:${lk[1]}" aria-label="Jugar ${esc(g.n)}">${['invasion','rompe','serpiente'].includes(k) ? '<span class="new">NUEVO</span>' : ''}<span class="ge" aria-hidden="true">${g.e}</span><b>${esc(g.n)}</b><small>${esc(lk[2])}</small>${b ? `<span class="best">🏅 Tu marca: ${esc(b)}</span>` : ''}${recLeaders && recLeaders[k] ? `<span class="champ">👑 ${avHTML(recLeaders[k].avatar, 'sm')}${esc(recLeaders[k].name)} · ${fmtT(recLeaders[k].ms)}</span>` : ''}</button>`; }).join('');
+    fetchLeaders();
   } else {
     const g = GAMES[currentGame()];
     $('arcEmoji').textContent = g.e; $('arcName').textContent = g.n; $('arcHow').textContent = g.how;
@@ -4669,7 +4694,7 @@ function startGame(){
   clearInterval(gameState && gameState.tick);
   gameState = {key, t0:Date.now(), moves:0, done:false, tick:null};
   $('t-game').textContent = `${g.e} ${g.n}`;
-  $('gWin').innerHTML = ''; $('gMsg').textContent = ''; $('gAgain').classList.add('hidden');
+  $('gWin').innerHTML = ''; $('gMsg').textContent = ''; $('gAgain').classList.add('hidden'); $('gRec').classList.add('hidden'); $('gRec').innerHTML = '';
   $('gTime').textContent = '⏱️ 0:00'; $('gMoves').textContent = key === 'memotest' ? '🔁 0 intentos' : '👣 0';
   stopGames();
   gameState.tick = setInterval(() => {
@@ -4692,6 +4717,7 @@ async function gameWon(){
   confetti();
   $('gWin').innerHTML = `<div class="g-win">🎉 ¡Lo lograste en ${t}!</div>`;
   $('gAgain').classList.remove('hidden');
+  submitScore(gameState.key, ms).then(() => showRecords(gameState.key, true));
   if(!navigator.onLine && cardCode){
     try{ localStorage.setItem('area51-pendclaim', JSON.stringify({card:cardCode, game:gameState.key, at:Date.now()})); }catch(e){}
     $('gMsg').textContent = '📡 Estás sin conexión: tu premio quedó guardado y se cobra solo cuando vuelva internet ⭐'; return;
@@ -4707,6 +4733,7 @@ async function gameWon(){
 /* premios ganados sin conexión: se cobran al volver internet */
 async function flushPendingClaim(){
   let p = null; try{ p = JSON.parse(localStorage.getItem('area51-pendclaim') || 'null'); }catch(e){}
+  flushPendingScores();
   if(!p || !sb || !navigator.onLine || !cardCode || p.card !== cardCode) return;
   try{ localStorage.removeItem('area51-pendclaim'); }catch(e){}
   if(Date.now() - p.at > 3 * 86400000) return;   // más de 3 días: se descarta
@@ -4739,7 +4766,77 @@ function gameLost(msg){
   $('gWin').innerHTML = `<div class="g-win" style="color:var(--yellow)">${msg}</div>`;
   $('gMsg').textContent = '¡Casi! Cada intento sale mejor 💪';
   $('gAgain').classList.remove('hidden');
+  showRecords(gameState.key);
 }
+
+/* ===== Tabla de récords de cada juego ===== */
+const PSKEY = 'area51-pendscores';
+const curLevel = () => state.config.arcadeLevel || 'medio';
+const LVL_NAME = {facil:'Fácil', medio:'Medio', dificil:'Difícil'};
+async function submitScore(game, ms){
+  if(!cardCode) return null;
+  const item = {card:cardCode, game, level:curLevel(), ms, at:Date.now()};
+  if(!sb || !navigator.onLine){
+    try{ const q = JSON.parse(localStorage.getItem(PSKEY) || '[]'); q.push(item); localStorage.setItem(PSKEY, JSON.stringify(q.slice(-20))); }catch(e){}
+    return null;
+  }
+  const {data, error} = await sb.rpc('submit_score', {p_code:cardCode, p_game:game, p_level:item.level, p_ms:ms});
+  if(error){ console.warn('Récord', error); return null; }
+  recLeadersAt = 0;
+  return data;
+}
+async function flushPendingScores(){
+  if(!sb || !navigator.onLine || !cardCode) return;
+  let q = []; try{ q = JSON.parse(localStorage.getItem(PSKEY) || '[]'); localStorage.removeItem(PSKEY); }catch(e){}
+  for(const it of q){
+    if(it.card !== cardCode || Date.now() - it.at > 7 * 86400000) continue;
+    await sb.rpc('submit_score', {p_code:it.card, p_game:it.game, p_level:it.level, p_ms:it.ms});
+    await new Promise(r => setTimeout(r, 3200));   // el servidor pide 3 segundos entre marcas
+  }
+}
+async function fetchLeaders(){
+  if(!sb || !navigator.onLine || Date.now() - recLeadersAt < 60000) return;
+  recLeadersAt = Date.now();
+  const {data, error} = await sb.rpc('game_leaders', {p_level:curLevel()});
+  if(error){ console.warn('Récords', error); return; }
+  const changed = JSON.stringify(data || {}) !== JSON.stringify(recLeaders || {});
+  recLeaders = data || {};
+  if(changed) renderArcade();
+}
+async function showRecords(game, justWon){
+  const el = $('gRec'); if(!el || !game) return;
+  el.classList.remove('hidden');
+  const g = GAMES[game] || {n:''}, per = (state.config.arcadePeriod || 'semana') === 'mes' ? 'Este mes' : 'Esta semana';
+  const head = `<div class="rec-h"><b>🏆 Récords</b><span>${esc(g.n)} · Nivel ${LVL_NAME[curLevel()] || ''}</span></div>
+    <div class="rec-tabs" role="tablist"><button role="tab" data-rscope="periodo" class="${recScope === 'periodo' ? 'on' : ''}">${per}</button><button role="tab" data-rscope="siempre" class="${recScope === 'siempre' ? 'on' : ''}">De siempre</button></div>`;
+  if(!sb || !navigator.onLine){ el.innerHTML = `<div class="rec">${head}<div class="rec-foot">📡 Sin conexión: la tabla se ve cuando vuelva internet.${cardCode ? ' Tu marca queda guardada y se sube sola.' : ''}</div></div>`; return; }
+  el.innerHTML = `<div class="rec">${head}<div class="rec-foot">Cargando récords… 🛸</div></div>`;
+  const scope = recScope;
+  const {data, error} = await sb.rpc('game_board', {p_game:game, p_level:curLevel(), p_code:cardCode || null, p_scope:scope});
+  if(scope !== recScope || !gameState || gameState.key !== game) return;
+  if(error){ el.innerHTML = `<div class="rec">${head}<div class="rec-foot">No se pudo cargar la tabla. Probá en un rato.</div></div>`; return; }
+  const rows = (data && data.rows) || [], me = data && data.me;
+  const medal = p => ['🥇','🥈','🥉'][p - 1] || p;
+  let list = rows.length
+    ? `<ol>${rows.map(r => `<li class="${r.me ? 'me' : ''} ${r.pos <= 3 ? 'p' + r.pos : ''}"><span class="pos">${medal(r.pos)}</span>${avHTML(r.avatar, 'sm') || '<span class="av sm" aria-hidden="true">👽</span>'}<span class="nm">${esc(r.name)}${r.me ? ' (vos)' : ''}</span><span class="tm">${fmtT(r.ms)}</span>${loggedIn && r.code ? `<button class="rdel" data-rdel="${esc(r.code)}" aria-label="Borrar récord de ${esc(r.name)}">✕</button>` : ''}</li>`).join('')}</ol>`
+    : `<div class="rec-foot">Todavía nadie ganó ${scope === 'siempre' ? 'este juego' : per.toLowerCase()}. ¡Sé el primero en la tabla! 🚀</div>`;
+  if(me && me.pos > 10) list += `<div class="rec-me">Tu puesto: ${me.pos}° · ${fmtT(me.ms)} 💪</div>`;
+  let foot = '';
+  if(!cardCode) foot = 'Para aparecer en la tabla con tu nombre y avatar necesitás tu tarjeta: llega con tu primer pedido 🍦';
+  else if(myAvatar() === null) foot = `Elegí tu avatar para que todos te reconozcan en la tabla<br><button class="mini" data-recav>Elegir mi avatar</button>`;
+  if(justWon && me && me.pos === 1 && rows.length > 1) foot = '👑 ¡Sos el número 1 de la tabla!' + (foot ? '<br>' + foot : '');
+  el.innerHTML = `<div class="rec">${head}${list}${foot ? `<div class="rec-foot">${foot}</div>` : ''}</div>`;
+}
+$('gRecBtn').addEventListener('click', () => { if(!gameState) return; const el = $('gRec'); if(!el.classList.contains('hidden') && !gameState.done){ el.classList.add('hidden'); return; } showRecords(gameState.key); setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'nearest'}), 80); });
+$('gRec').addEventListener('click', async e => {
+  const t = e.target.closest('[data-rscope]'); if(t){ recScope = t.dataset.rscope; showRecords(gameState && gameState.key); return; }
+  if(e.target.closest('[data-recav]')){ openAvatarPicker('gameOverlay'); return; }
+  const d = e.target.closest('[data-rdel]');
+  if(d && loggedIn && confirm('¿Borrar los récords de este jugador en este juego (nivel actual)?')){
+    const {error} = await sb.from('game_scores').delete().eq('card_code', d.dataset.rdel).eq('game', gameState.key).eq('level', curLevel());
+    if(error) toast('No se pudo borrar'); else { toast('🧹 Récord borrado'); recLeadersAt = 0; showRecords(gameState.key); }
+  }
+});
 
 /* --- Viaje Galáctico (primera persona) --- */
 let ship = null;
@@ -6115,6 +6212,7 @@ $('avGrid').addEventListener('click', async e => {
   if(avatarReturn === 'cardOverlay'){ renderCardBody(); open('cardOverlay'); }
   else if(avatarReturn === 'cartOverlay'){ renderCart(); open('cartOverlay'); }
   else if(avatarReturn === 'welcomeOverlay'){ renderWelcome(); open('welcomeOverlay'); }
+  else if(avatarReturn === 'gameOverlay'){ open('gameOverlay'); if(gameState) setTimeout(() => showRecords(gameState.key), 450); }
   else close('avatarOverlay');
 });
 $('cartAvBtn').addEventListener('click', () => openAvatarPicker('cartOverlay'));
