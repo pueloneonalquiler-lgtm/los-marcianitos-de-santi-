@@ -611,6 +611,9 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
 .arc-gal b{font-family:var(--display);font-size:16px;line-height:1.1}
 .arc-gal small{font-size:12px;color:var(--muted);line-height:1.3}
 .arc-gal .best{margin-top:auto;font-size:11px;font-weight:800;color:var(--yellow)}
+.geo-row{display:flex;gap:8px;align-items:center}.geo-row input{flex:1;min-width:0}.geo-row .mini{white-space:nowrap}
+.geo-hint{font-size:12px;color:var(--muted);margin:6px 0 8px;line-height:1.4}
+#pvGeoCv{width:100%;display:block;border-radius:14px;border:1px solid var(--line);margin:6px 0 8px;touch-action:none;cursor:crosshair}
 .arc-gal button.star{grid-column:1/-1;min-height:150px;background:linear-gradient(170deg,#ff9a6b 0%,#6b5bd6 45%,#0f2f55 100%);border-color:#FFD23F;box-shadow:0 0 0 1px rgba(255,210,63,.4),0 8px 28px rgba(255,138,0,.25)}
 .arc-gal button.star>*{position:relative;z-index:1}
 .arc-gal .star-bg{position:absolute!important;z-index:0!important;left:0;right:0;bottom:0;width:100%;height:58%;opacity:.85}
@@ -1648,6 +1651,13 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
     <label for="pvAddress">Dirección</label><input id="pvAddress" type="text" maxlength="100">
     <label for="pvHours">Horario</label><input id="pvHours" type="text" maxlength="60" placeholder="Ej: Lun a Sáb de 9 a 21 hs">
     <label for="pvMaps">Link de Google Maps (opcional)</label><input id="pvMaps" type="text" inputmode="url" maxlength="300" placeholder="https://maps.app.goo.gl/...">
+    <label for="pvGeo">📍 Ubicación en el mapa del juego</label>
+    <div class="geo-row"><input id="pvGeo" type="text" maxlength="80" placeholder="-41.96370, -71.53340" autocomplete="off"><button type="button" class="mini" id="pvGeoPick">🗺️ Elegir</button></div>
+    <p class="geo-hint">Los clientes de este kiosco despegan desde acá en <b>Misión Duende</b> y el kiosco aparece en el mapa del juego. Tocá <b>Elegir</b> y marcalo, o pegá las coordenadas de Google Maps (mantené apretado el lugar y copiá los números).</p>
+    <div id="pvGeoBox" class="hidden">
+      <canvas id="pvGeoCv" aria-label="Mapa de la Comarca: tocá donde está el kiosco"></canvas>
+      <div class="geo-row"><button type="button" class="mini" id="pvGeoAll">➖ Ver toda la Comarca</button><button type="button" class="mini" id="pvGeoOk">✅ Listo</button></div>
+    </div>
     <label class="checkrow"><input type="checkbox" id="pvPublic"> Mostrar en "Puntos de venta" de la tienda</label>
     <label class="checkrow"><input type="checkbox" id="pvActive"> Activo (puede usar su portal)</label>
     <div class="err" id="pvErr" role="alert"></div>
@@ -3237,12 +3247,15 @@ function renderMyKiosk(k){
     </div>`;
   el.classList.remove('hidden');
 }
+var myKiosk = null, posList = [];
+try{ myKiosk = JSON.parse(localStorage.getItem('area51-mykiosk') || 'null'); posList = JSON.parse(localStorage.getItem('area51-pos') || '[]'); }catch(e){}
 async function syncMyKiosk(){
   if(!sb || !cardCode || !card) return;
   const pend = kPending();
   const {data, error} = pend ? await sb.rpc('link_card_pv', {p_card: cardCode, p_pub: pend}) : await sb.rpc('get_card_pv', {p_card: cardCode});
   if(error) return;
   if(pend){ try{ localStorage.removeItem('area51-kpend'); }catch(e){} }
+  myKiosk = data || null; try{ localStorage.setItem('area51-mykiosk', JSON.stringify(myKiosk)); }catch(e){}
   renderMyKiosk(data);
 }
 
@@ -3251,6 +3264,7 @@ async function fetchPOS(){
   if(!sb) return;
   const {data, error} = await sb.rpc('get_points_of_sale');
   if(error || !Array.isArray(data)) return;
+  posList = data; try{ localStorage.setItem('area51-pos', JSON.stringify(data.filter(x => typeof x.lat === 'number').map(x => ({name:x.name, lat:x.lat, lon:x.lon})))); }catch(e){}
   $('posSec').classList.toggle('hidden', !data.length);
   $('posList').innerHTML = data.map(x => {
     const maps = x.maps && /^https?:\/\//i.test(x.maps) ? x.maps : (x.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.address) : '');
@@ -3729,6 +3743,7 @@ function openPvEdit(code){
   $('pvName').value = r ? r.name : ''; $('pvContact').value = r ? r.contact || '' : ''; $('pvPhone').value = r ? r.phone || '' : '';
   $('pvAddress').value = r ? r.address || '' : ''; $('pvHours').value = r ? r.hours || '' : ''; $('pvMaps').value = r ? r.maps || '' : '';
   $('pvPublic').checked = r ? r.is_public : true; $('pvActive').checked = r ? r.active : true; $('pvErr').textContent = '';
+  $('pvGeo').value = r && typeof r.lat === 'number' && typeof r.lon === 'number' ? `${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}` : ''; $('pvGeoBox').classList.add('hidden');
   open('pvEditOverlay');
 }
 $('pvNew').addEventListener('click', () => { pvFromReq = null; openPvEdit(null); });
@@ -3739,13 +3754,57 @@ $('pvSave').addEventListener('click', async () => {
   const row = {name:name.slice(0, 60), contact:$('pvContact').value.trim().slice(0, 60) || null, phone:$('pvPhone').value.replace(/\D/g, '').slice(0, 20) || null,
                address:$('pvAddress').value.trim().slice(0, 100) || null, hours:$('pvHours').value.trim().slice(0, 60) || null,
                maps:/^https?:\/\//i.test(maps) ? maps.slice(0, 300) : null, is_public:$('pvPublic').checked, active:$('pvActive').checked};
-  const {error} = pvEdit ? await sb.from('resellers').update(row).eq('code', pvEdit) : await sb.from('resellers').insert({code:newCode(), ...row});
+  const geoTxt = $('pvGeo').value.trim(), geo = parseGeo(geoTxt) || parseGeo(maps);
+  if(geoTxt && !parseGeo(geoTxt)){ $('pvErr').textContent = 'No entiendo esa ubicación. Tocá "Elegir" y marcala en el mapa.'; return; }
+  row.lat = geo ? geo[0] : null; row.lon = geo ? geo[1] : null;
+  let {error} = pvEdit ? await sb.from('resellers').update(row).eq('code', pvEdit) : await sb.from('resellers').insert({code:newCode(), ...row});
+  if(error && /lat|lon/i.test(error.message || '')){   // todavía no se corrió supabase-mision-kioscos.sql
+    delete row.lat; delete row.lon; ({error} = pvEdit ? await sb.from('resellers').update(row).eq('code', pvEdit) : await sb.from('resellers').insert({code:newCode(), ...row}));
+    if(!error) setTimeout(() => toast('⚠️ Para guardar la ubicación corré supabase-mision-kioscos.sql en Supabase'), 1200);
+  }
   if(error){ $('pvErr').textContent = 'No se pudo guardar.'; console.warn(error); return; }
   if(pvFromReq && !pvEdit){ await sb.from('reseller_requests').update({status:'alta'}).eq('id', pvFromReq); }
   pvFromReq = null;
   const wasNew = !pvEdit;
   close('pvEditOverlay'); toast(pvEdit ? '✅ Punto de venta actualizado' : '🏪 ¡Punto de venta creado! Mandale su acceso'); fetchResellers(); fetchPOS();
   if(wasNew) setTimeout(() => pvAnnounce(row), 400);
+});
+/* --- Ubicación del kiosco en el mapa del juego --- */
+function parseGeo(t){
+  const m = String(t || '').match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/); if(!m) return null;
+  const la = +m[1], lo = +m[2]; return Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? [la, lo] : null;
+}
+let geoV = null;
+function geoDraw(){
+  const cv = $('pvGeoCv'), w = cv.clientWidth || 320, h = Math.round(w * MD_G.H / MD_G.W), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if(cv.width !== Math.round(w * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if(!mdMapCache) mdMapCache = mdBuildMap();
+  if(!geoV) geoV = {x:MD_G.W / 2, y:MD_G.H / 2, z:w / MD_G.W};
+  const z = geoV.z, x0 = geoV.x - w / 2 / z, y0 = geoV.y - h / 2 / z, PX = MD_G.PX;
+  ctx.fillStyle = '#c9bf86'; ctx.fillRect(0, 0, w, h);
+  const cx0 = Math.max(0, x0), cy0 = Math.max(0, y0), cx1 = Math.min(MD_G.W, x0 + w / z), cy1 = Math.min(MD_G.H, y0 + h / z);
+  ctx.drawImage(mdMapCache, cx0 * PX, cy0 * PX, (cx1 - cx0) * PX, (cy1 - cy0) * PX, (cx0 - x0) * z, (cy0 - y0) * z, (cx1 - cx0) * z, (cy1 - cy0) * z);
+  const S = (la, lo) => { const [x, y] = mdXY(la, lo); return [(x - x0) * z, (y - y0) * z]; };
+  ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  MD_LBL.filter(l => l[3] === 'town').forEach(([t, la, lo]) => { const [x, y] = S(la, lo); ctx.font = '900 11px Nunito, sans-serif'; ctx.strokeStyle = 'rgba(40,30,20,.85)'; ctx.lineWidth = 3; ctx.strokeText(t, x, y); ctx.fillStyle = '#fff'; ctx.fillText(t, x, y); });
+  const g = parseGeo($('pvGeo').value);
+  if(g){ const [x, y] = S(g[0], g[1]); ctx.fillStyle = '#FF2D78'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 14, 9, Math.PI * .8, Math.PI * .2); ctx.lineTo(x, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.font = '11px sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText('🏪', x, y - 15); ctx.textBaseline = 'alphabetic'; }
+  ctx.font = '800 11px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(11,7,38,.85)'; ctx.lineWidth = 3; ctx.textAlign = 'left';
+  const tip = z < 6 ? 'Tocá cerca del kiosco para acercar' : 'Tocá justo donde está el kiosco'; ctx.strokeText(tip, 8, h - 10); ctx.fillText(tip, 8, h - 10);
+}
+$('pvGeoPick').addEventListener('click', () => { const box = $('pvGeoBox'); box.classList.toggle('hidden'); if(box.classList.contains('hidden')) return;
+  const g = parseGeo($('pvGeo').value), w = $('pvGeoCv').clientWidth || 320; geoV = g ? (() => { const [x, y] = mdXY(g[0], g[1]); return {x, y, z:w / 8}; })() : null; requestAnimationFrame(geoDraw); });
+$('pvGeoAll').addEventListener('click', () => { geoV = null; geoDraw(); });
+$('pvGeoOk').addEventListener('click', () => $('pvGeoBox').classList.add('hidden'));
+$('pvGeo').addEventListener('input', () => { if(!$('pvGeoBox').classList.contains('hidden')) geoDraw(); });
+$('pvGeoCv').addEventListener('pointerdown', e => {
+  const cv = $('pvGeoCv'), r = cv.getBoundingClientRect(), w = r.width, h = r.height, z = geoV.z;
+  const x = geoV.x - w / 2 / z + (e.clientX - r.left) / z, y = geoV.y - h / 2 / z + (e.clientY - r.top) / z;
+  if(z < 6){ geoV = {x, y, z:w / 8}; geoDraw(); return; }   // primero acerca, después marca
+  const lat = MD_G.n - y / MD_G.KY, lon = MD_G.w + x / MD_G.KX;
+  $('pvGeo').value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`; geoDraw();
 });
 const pvMaps = r => r.maps && /^https?:\/\//i.test(r.maps) ? r.maps : '';   // solo el link de Maps cargado a mano (los automáticos son muy largos)
 const siteUrl = () => location.origin.startsWith('http') ? location.origin : 'https://los-marcianitos-de-santi.vercel.app';
@@ -5593,9 +5652,31 @@ const MD_PL = {
   pirque:{n:'Cerro Pirque', lat:-42.125, lon:-71.462, e:'⛰️', info:['Parque Provincial Cerro Pirque: 1.885 m.', 'Sus bosques son refugio de animales', 'como el huemul.']},
   epuyen:{n:'Lago Epuyén', lat:-42.186, lon:-71.488, e:'💧', info:['Uno de los lagos más cristalinos del país:', '¡se puede ver a más de 30 metros', 'de profundidad!']},
   trochita:{n:'La Trochita · El Maitén', lat:-42.050, lon:-71.167, e:'🚂', info:['Talleres del Viejo Expreso Patagónico,', 'el tren a vapor. Sus vías miden 75 cm.', '¡Es Monumento Histórico Nacional!']},
+  bosque:{n:'Bosque Tallado', lat:-41.992, lon:-71.483, e:'🪵', info:['En la ladera del Piltriquitrón hay', 'decenas de esculturas talladas en troncos', 'de árboles que se quemaron en un incendio.']},
+  cascada:{n:'Cascada Escondida', lat:-41.938, lon:-71.566, e:'💦', info:['Una cascada en medio del bosque,', 'a pocos kilómetros de El Bolsón.', 'Un paseo ideal para hacer en familia.']},
+  cajon:{n:'Cajón del Azul', lat:-41.895, lon:-71.642, e:'🏞️', info:['Un cañón angosto donde el Río Azul', 'corre entre paredes de piedra.', 'Se llega caminando por senderos de montaña.']},
+  perito:{n:'Cerro Perito Moreno', lat:-41.852, lon:-71.60, e:'⛷️', info:['El centro de esquí de El Bolsón.', 'En invierno sus pistas', 'se cubren de nieve.']},
+  mallin:{n:'Mallín Ahogado', lat:-41.885, lon:-71.535, e:'🌾', info:['Zona de chacras y bosques', 'al norte de El Bolsón,', 'camino al cerro Perito Moreno.']},
+  patriada:{n:'Puerto Patriada', lat:-42.166, lon:-71.545, e:'🏖️', info:['Playa y bosque en la costa', 'del Lago Epuyén, en El Hoyo.', '¡Ideal para el kayak en verano!']},
+  epueblo:{n:'Epuyén', lat:-42.232, lon:-71.37, e:'🏡', info:['Pueblo tranquilo junto al Lago Epuyén.', 'Ahí está el Parque Municipal', 'Puerto Bonito.']},
   cumbre:{n:'Cumbre del Piltriquitrón', lat:-41.972, lon:-71.462, e:'🏔️', info:['Piltriquitrón: 2.260 m. Su nombre se suele', 'traducir como "colgado de las nubes".', 'En su ladera está el Bosque Tallado.']}
 };
-const MD_CHAINS = [['plaza', 'puelo', 'trochita'], ['indio', 'epuyen', 'hoyo'], ['hoyo', 'glaciar', 'plaza'], ['trochita', 'pirque', 'puelo'], ['epuyen', 'glaciar', 'indio'], ['puelo', 'cumbre', 'plaza']];
+const MD_COLD = ['glaciar', 'cumbre', 'pirque', 'epuyen', 'puelo', 'perito', 'cajon'];
+function mdDist(a, b){ const [ax, ay] = mdXY(a.lat, a.lon), [bx, by] = mdXY(b.lat, b.lon); return Math.hypot(ax - bx, ay - by); }
+// misión al azar: rescate (cualquier lugar) → recarga (lugar frío) → entrega, con un recorrido total parecido para que los récords sean justos
+function mdMakeChain(base){
+  const keys = Object.keys(MD_PL).filter(k => MD_PL[k].info), ok = [];
+  keys.forEach(r => MD_COLD.forEach(c => keys.forEach(e => {
+    if(r === c || c === e || r === e) return; const P = [base, MD_PL[r], MD_PL[c], MD_PL[e]], L = [mdDist(P[0], P[1]), mdDist(P[1], P[2]), mdDist(P[2], P[3])];
+    const tot = L[0] + L[1] + L[2]; if(Math.min(...L) >= 3 && tot >= 42 && tot <= 60) ok.push([r, c, e]); })));
+  return ok.length ? ok[Math.floor(Math.random() * ok.length)] : ['plaza', 'puelo', 'hoyo'];
+}
+function mdBase(){
+  const k = typeof myKiosk !== 'undefined' && cardCode ? myKiosk : null;
+  if(k && typeof k.lat === 'number' && typeof k.lon === 'number'){ const [x, y] = mdXY(k.lat, k.lon);
+    if(x > 1 && y > 1 && x < MD_G.W - 1 && y < MD_G.H - 1) return {n:k.name, lat:k.lat, lon:k.lon, e:'🏪', kiosk:true}; }
+  return MD_PL.base;
+}
 const MD_LBL = [
   ['EL BOLSÓN', -41.952, -71.522, 'town'], ['LAGO PUELO', -42.058, -71.585, 'town'], ['EL HOYO', -42.054, -71.505, 'town'], ['EPUYÉN', -42.224, -71.355, 'town'], ['EL MAITÉN', -42.040, -71.150, 'town'],
   ['Lago Puelo', -42.150, -71.645, 'water'], ['Lago Epuyén', -42.197, -71.47, 'water'], ['Río Azul', -41.915, -71.632, 'river'], ['Río Chubut', -41.93, -71.118, 'river'], ['Río Quemquemtreu', -41.86, -71.49, 'river'],
@@ -5706,10 +5787,9 @@ function mdStart(){
   $('dpad').classList.add('hidden'); mz = null; memo = null; gameState.limit = 0;
   const o = gmCanvas(1.42), cfg = MD_LV[state.config.arcadeLevel || 'medio'] || MD_LV.medio;
   if(!mdMapCache) mdMapCache = mdBuildMap();
-  const wk = (state.config.arcadePeriod || 'semana') === 'mes' ? new Date().getMonth() : isoWeek().w;
-  const chain = MD_CHAINS[wk % MD_CHAINS.length], [bx, by] = mdXY(MD_PL.base.lat, MD_PL.base.lon);
+  const base = mdBase(), chain = mdMakeChain(base), [bx, by] = mdXY(base.lat, base.lon);
   const nm = (typeof card !== 'undefined' && card && card.name) ? aliasName(card.name).toUpperCase() : 'TRIPULANTE';
-  md = Object.assign(o, {cfg, chain, leg:0, phase:'brief', pt:0, ship:{x:bx, y:by, a:-Math.PI / 2, ta:-Math.PI / 2, lift:0}, cam:{x:bx, y:by, z:20}, steer:null,
+  md = Object.assign(o, {cfg, chain, base, leg:0, phase:'brief', pt:0, ship:{x:bx, y:by, a:-Math.PI / 2, ta:-Math.PI / 2, lift:0}, cam:{x:bx, y:by, z:20}, steer:null,
     foes:[], shots:[], fbs:[], parts:[], trail:[], lives:3, inv:0, boost:0, slow:0, shake:0, cool:0, acc:0, keys:{}, last:0, raf:0, done:false, side:1, duende:false, name:nm, av:myAvatar(), zt:0,
     clouds:Array.from({length:7}, () => ({x:Math.random() * MD_G.W, y:Math.random() * MD_G.H, s:1.5 + Math.random() * 2.5}))});
   mdBrief();
@@ -5726,9 +5806,9 @@ function mdStart(){
 }
 function mdTarget(){ return MD_PL[md.chain[md.leg]]; }
 function mdBrief(){
-  const T = mdTarget(), prev = md.leg ? MD_PL[md.chain[md.leg - 1]] : null;
+  const T = mdTarget();
   const L = [
-    `BIENVENIDO, COMANDANTE ${md.name}${md.name.endsWith('.') ? '' : '.'}\nMISIÓN DE HOY: RESCATAR AL MARCIANITO DUENDE EN ${T.n.toUpperCase()}.\nLOS DERRETIDORES PATRULLAN LA COMARCA: DESTRUILOS O ESQUIVALOS.\nDESPEGUE: PLATAFORMA DEL CERRO PILTRIQUITRÓN.`,
+    `BIENVENIDO, COMANDANTE ${md.name}${md.name.endsWith('.') ? '' : '.'}\nMISIÓN DE HOY: RESCATAR AL MARCIANITO DUENDE EN ${T.n.toUpperCase()}.\nLOS DERRETIDORES PATRULLAN LA COMARCA: DESTRUILOS O ESQUIVALOS.\n${md.base.kiosk ? `DESPEGUE: TU BASE, EL KIOSCO ${md.base.n.toUpperCase()}.` : 'DESPEGUE: PLATAFORMA DEL CERRO PILTRIQUITRÓN.'}`,
     `MISIÓN 2: EL DUENDE ESTÁ A BORDO Y A SALVO.\nANTES DE LLEVARLO A CASA, RECARGÁ ENERGÍA HELADA EN ${T.n.toUpperCase()}.\nOJO: LOS DERRETIDORES QUIEREN QUE LA NAVE SE CALIENTE.`,
     `MISIÓN 3: ENERGÍA HELADA AL 100%.\nLLEVÁ AL MARCIANITO DUENDE A SALVO A ${T.n.toUpperCase()}.\nEL CENTRO DE CONTROL CUENTA CON VOS, COMANDANTE.`][md.leg];
   md.brief = L; md.phase = 'brief'; md.pt = 0; md.fbs = []; md.foes = md.foes.filter(f => f.pick);
@@ -5821,6 +5901,7 @@ function mdLoop(now){
   // lugares de la Comarca
   Object.entries(MD_PL).forEach(([k, P]) => { const [x, y] = mdS(...mdXY(P.lat, P.lon)); if(x < -40 || x > W + 40 || y < -40 || y > H + 40) return;
     const isT = P === T && m.phase !== 'card';
+    if(!isT && z < 8 && !(k === 'base' && !m.base.kiosk)) return;   // en la vista de comando solo se ve el destino
     if(isT){ const pr = (t * 1.2) % 1; ctx.strokeStyle = `rgba(255,210,63,${1 - pr})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 14 + pr * 30, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = 'rgba(255,210,63,.25)'; ctx.beginPath(); ctx.arc(x, y, .8 * z, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = isT ? '#FFD23F' : 'rgba(11,7,38,.7)'; ctx.beginPath(); ctx.arc(x, y, isT ? 15 : 12, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
@@ -5828,6 +5909,14 @@ function mdLoop(now){
     if(z > 9 || isT){ ctx.font = `800 ${isT ? 12 : 10}px Nunito, sans-serif`; ctx.strokeStyle = 'rgba(11,7,38,.85)'; ctx.lineWidth = 3; ctx.strokeText(P.n, x, y + (isT ? 30 : 25)); ctx.fillStyle = isT ? '#FFD23F' : '#fff'; ctx.fillText(P.n, x, y + (isT ? 30 : 25)); }
     if(isT && m.leg === 0 && !m.duende) mdDuende(ctx, x + 18, y - 16, 22, t, true);
     if(isT && m.leg === 1){ ctx.font = '16px sans-serif'; ctx.fillText('❄️', x - 20 + Math.sin(t * 3) * 3, y - 14); } });
+  // kioscos del club en el mapa (y tu base)
+  const kio = (typeof posList !== 'undefined' ? posList : []).filter(k => typeof k.lat === 'number');
+  if(m.base.kiosk && !kio.some(k => k.name === m.base.n)) kio.push(m.base);
+  kio.forEach(k => { const [x, y] = mdS(...mdXY(k.lat, k.lon)); if(x < -40 || x > W + 40 || y < -40 || y > H + 40) return; const mine = m.base.kiosk && k.name === m.base.n;
+    if(!mine && z < 8) return;
+    ctx.fillStyle = mine ? '#FF2D78' : '#7c4dff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 13, mine ? 12 : 10, Math.PI * .8, Math.PI * .2); ctx.lineTo(x, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.font = (mine ? 12 : 10) + 'px sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText(mine ? '🏪' : '🍦', x, y - 14); ctx.textBaseline = 'alphabetic';
+    if(z > 9 || mine){ const lb = mine ? `Tu base · ${k.name}` : k.name; ctx.font = `800 ${mine ? 11 : 9}px Nunito, sans-serif`; ctx.strokeStyle = 'rgba(11,7,38,.85)'; ctx.lineWidth = 3; ctx.strokeText(lb, x, y + 12); ctx.fillStyle = mine ? '#ffd0e2' : '#e6dcff'; ctx.fillText(lb, x, y + 12); } });
   // ruta sugerida
   if(m.phase === 'brief' || m.phase === 'fly'){ const a = mdS(s.x, s.y), b = mdS(tx, ty); ctx.setLineDash([6, 7]); ctx.lineDashOffset = -t * 30; ctx.strokeStyle = m.phase === 'brief' ? 'rgba(255,45,120,.9)' : 'rgba(255,210,63,.45)'; ctx.lineWidth = m.phase === 'brief' ? 3 : 2;
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); }
