@@ -1150,6 +1150,15 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
         <p class="sub">Comercios que pidieron ser punto de venta desde el folleto.</p>
         <ul class="crew" id="pvReqList"></ul>
       </div>
+      <div class="panel" id="invPanel">
+        <h2>📲 Invitar desde un cartón</h2>
+        <p class="sub">Cuando un cartón canjeado trae un WhatsApp anotado, cargalo acá: se abre WhatsApp con la invitación al club y el link del kiosco, así el chico queda anotado en ese comercio.</p>
+        <label for="invPv">Kiosco donde completó el cartón</label><select id="invPv"></select>
+        <div class="row" style="margin-top:8px"><input id="invName" type="text" maxlength="40" placeholder="Nombre del chico" aria-label="Nombre del chico"><input id="invPhone" type="tel" inputmode="tel" maxlength="25" placeholder="WhatsApp (ej: 294 4123456)" aria-label="WhatsApp del adulto"></div>
+        <p class="note" id="invNum" style="margin:6px 0"></p>
+        <button class="btn wa" id="invSend">💬 Mandar invitación por WhatsApp</button>
+        <ul class="crew" id="invList" style="margin-top:10px"></ul>
+      </div>
       <div class="panel">
         <div class="ohead"><h2>🏪 Puntos de venta</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini gift" id="pvLoadBtn">🚚 Cargar reparto</button><button class="mini gift" id="pvAllAnn">📣 Lista para el canal</button><button class="mini" id="pvNew">＋ Nuevo</button></div></div>
         <p class="sub">Cada comercio tiene su <b>portal mayorista</b> (link o QR secreto) para hacer pedidos, juntar puntos y canjear premios. Los precios, packs y premios se configuran en Ajustes → Reglas mayoristas.</p>
@@ -1374,6 +1383,7 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
         <option value="mayorista">🏪 Folleto para comercios ("Vendé AREA 51")</option>
         <option value="pasaporte">📕 Pasaporte Galáctico (2 por hoja, doble faz)</option>
         <option value="freezer">🧊 Carteles chicos para el freezer (4 por hoja)</option>
+        <option value="redondo20">⭕ Cartel redondo 20 cm para heladeras (logo + sabores + QR + precio)</option>
         <option value="mostrador">🏪 Cartel de mostrador "Juntá stickers acá" (A4)</option>
         <option value="cartones">🎫 Cartones de stickers (para completar a mano)</option>
         <option value="etqcarton">🏷️ Etiquetas para pegar en cartones ya impresos (26 por hoja)</option>
@@ -3418,20 +3428,33 @@ $('wlSend').addEventListener('click', () => {
 });
 
 /* --- Cartón de stickers del kiosco (para imprimir) --- */
-function stampCardHTML(kiosk){
-  const circ = i => `<div style="width:22mm;height:22mm;border-radius:50%;border:.5mm dashed rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:15pt;font-weight:700;color:rgba(255,255,255,.3)">${i}</div>`;
-  const gift = `<div style="width:22mm;height:22mm;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3A8,#FFD23F 55%,#FF9A3D);color:#3B0A2A;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:7.5pt;line-height:1.1;text-align:center"><span style="font-size:15pt">🎁</span>GRATIS</div>`;
-  return `<div style="width:92mm;height:85mm;box-sizing:border-box;border-radius:5mm;border:.8mm solid #39FF88;background:radial-gradient(circle at 25% 0%,#3B1E8F,#0B0820 70%);color:#fff;padding:4mm 5mm 3mm;display:flex;flex-direction:column;font-family:Fredoka,Nunito,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;flex:none">
+function stampCardHTML(kiosk, pub){
+  const club = location.origin + location.pathname + (pub ? '?k=' + pub : '?qr=1');
+  const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=4&data=' + encodeURIComponent(club);
+  const circ = i => `<div style="width:17.5mm;height:17.5mm;border-radius:50%;border:.5mm dashed rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:14pt;font-weight:700;color:rgba(255,255,255,.3)">${i}</div>`;
+  const gift = `<div style="width:17.5mm;height:17.5mm;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3A8,#FFD23F 55%,#FF9A3D);color:#3B0A2A;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:7pt;line-height:1.05;text-align:center"><span style="font-size:13pt">🎁</span>GRATIS</div>`;
+  const step = (n, t) => `<div style="display:flex;gap:1.3mm;align-items:flex-start;margin-top:1.1mm"><span style="flex:none;width:3.6mm;height:3.6mm;border-radius:50%;background:#39FF88;color:#0B0820;font-size:5.8pt;font-weight:800;display:grid;place-items:center">${n}</span><span>${t}</span></div>`;
+  return `<div style="width:92mm;height:85mm;box-sizing:border-box;border-radius:5mm;border:.8mm solid #39FF88;background:radial-gradient(circle at 25% 0%,#3B1E8F,#0B0820 70%);color:#fff;padding:3.8mm 4.5mm 3mm;display:flex;flex-direction:column;font-family:Fredoka,Nunito,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;flex:none;break-inside:avoid">
     <div style="display:flex;align-items:center;gap:2.5mm">
-      <img src="icons/ufo-512.png" alt="" style="width:11mm;height:11mm;border-radius:2.5mm">
-      <div><div style="font-weight:700;font-size:13pt;line-height:1">${esc(brandName())}</div><div style="font-size:6.5pt;letter-spacing:.5mm;color:#39FF88;font-weight:700">TARJETA DE STICKERS</div></div>
-      <div style="margin-left:auto;text-align:right;font-size:7.5pt;color:#FFD23F;font-weight:700;line-height:1.15">Juntá 5 y llevate<br>1 marcianito GRATIS</div>
+      <img src="icons/ufo-512.png" alt="" style="width:10.5mm;height:10.5mm;border-radius:2.5mm">
+      <div><div style="font-weight:700;font-size:12.5pt;line-height:1">${esc(brandName())}</div><div style="font-size:6.3pt;letter-spacing:.5mm;color:#39FF88;font-weight:700">TARJETA DE STICKERS</div></div>
+      <div style="margin-left:auto;text-align:right;font-size:7.3pt;color:#FFD23F;font-weight:700;line-height:1.15">Juntá 5 y llevate<br>1 marcianito GRATIS</div>
     </div>
-    <div style="display:flex;gap:3mm;font-size:7.5pt;margin:2mm 0 2.5mm;padding-bottom:1mm;border-bottom:.3mm dashed #A8A2C8">
-      <span style="flex:1;white-space:nowrap;overflow:hidden">🏪 ${kiosk ? `<b>${esc(kiosk)}</b>` : 'Comercio: ____________'}</span><span>Tu nombre (como en la web): __________</span>
+    <div style="display:flex;gap:2.5mm;font-size:7.2pt;margin:1.8mm 0 1.4mm;padding-bottom:1mm;border-bottom:.3mm dashed #A8A2C8">
+      <span style="flex:1;white-space:nowrap;overflow:hidden">🏪 ${kiosk ? `<b>${esc(kiosk)}</b>` : 'Comercio: __________'}</span><span style="white-space:nowrap">Tu nombre (como en la web): _________</span>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,22mm);justify-content:space-between;row-gap:2mm">${[1,2,3,4,5].map(circ).join('')}${gift}</div>
-    <div style="margin-top:auto;font-size:6.3pt;color:#E8E4FF;text-align:center;line-height:1.3">1 sticker por cada marcianito · Al completarlo te dan 1 GRATIS y el cartón queda en el kiosco<br><b style="color:#FFD23F">¡Con tu nombre igual que en la web, te sumamos 5 stickers para los premios!</b></div>
+    <div style="display:flex;gap:3mm;margin-top:1.6mm;flex:1;min-height:0">
+      <div style="display:grid;grid-template-columns:repeat(3,17.5mm);gap:2mm 1.3mm;align-content:center;flex:none">${[1,2,3,4,5].map(circ).join('')}${gift}</div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;font-size:6.2pt;line-height:1.2;color:#E8E4FF">
+        <b style="color:#39FF88;font-size:6.8pt;letter-spacing:.2mm">CÓMO FUNCIONA</b>
+        ${step(1, 'Comprá un marcianito 🍦')}${step(2, 'Despegá el sticker del sabor')}${step(3, 'Pegalo acá. Con 5, ¡1 GRATIS!')}
+        <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:.6mm">
+          <div style="font-size:5.8pt;line-height:1.1;text-align:center"><b style="color:#39FF88">¿Sin club?</b> ¡Escaneá!</div>
+          <div style="background:#fff;border-radius:1.2mm;padding:.7mm;flex:none"><img src="${qr}" alt="" style="width:17mm;height:17mm;display:block"></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1.6mm;font-size:6pt;color:#E8E4FF;text-align:center;line-height:1.3">Completo: te dan 1 GRATIS y el cartón queda en el kiosco<br><b style="color:#FFD23F">¿Sin club? Escaneá el QR y te regalamos 5 stickers para los premios 🎁</b></div>
   </div>`;
 }
 /* --- Pasaporte Galáctico: tira de 27 × 8,5 cm que se dobla en 3 (2 por hoja A4 apaisada, doble faz) --- */
@@ -3447,8 +3470,11 @@ function passMission(n, name, color){
       <span style="font-size:13pt">✂️</span><div style="line-height:1.15"><b style="font-size:9pt;color:#FFD23F">1 MARCIANITO GRATIS</b><div style="font-size:6.2pt;color:#E0DCF5">Misión ${n} · Nombre: ______________ · lo guarda el comercio</div></div></div>
   </div>`;
 }
-function passOutside(kiosk){
-  const cover = `<div style="${PASS_P};${PASS_BG};display:flex;flex-direction:column;align-items:center;padding-top:5mm;text-align:center">
+function passOutside(kiosk, pub){
+  const club = location.origin + location.pathname + (pub ? '?k=' + pub : '?qr=1');
+  const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=4&data=' + encodeURIComponent(club);
+  const qrBox = `<div style="position:absolute;right:3.5mm;top:3.5mm;text-align:center"><div style="background:#fff;border-radius:1.2mm;padding:.6mm"><img src="${qr}" alt="" style="width:14mm;height:14mm;display:block"></div><div style="font-size:5.3pt;line-height:1.1;margin-top:.6mm"><b style="color:#39FF88">¿Sin club?</b><br>¡Escaneá!</div></div>`;
+  const cover = `<div style="${PASS_P};${PASS_BG};display:flex;flex-direction:column;align-items:center;padding-top:5mm;text-align:center">${qrBox}
     <img src="icons/ufo-512.png" alt="" style="width:30mm;height:30mm;border-radius:6mm">
     <div style="font-weight:800;font-size:18pt;letter-spacing:.6mm;margin-top:2.5mm;line-height:1">PASAPORTE</div>
     <div style="font-weight:800;font-size:13pt;letter-spacing:1.2mm;color:#39FF88;line-height:1.3">GALÁCTICO</div>
@@ -3459,11 +3485,11 @@ function passOutside(kiosk){
     <b style="font-size:11pt;color:#39FF88;letter-spacing:.3mm">CÓMO FUNCIONA</b>
     <div style="font-size:8pt;line-height:1.45;margin-top:2.5mm">
       <div style="margin-bottom:2mm">🍦 <b>1.</b> Comprá marcianitos ${esc(brandName())} en el comercio.</div>
-      <div style="margin-bottom:2mm">🪐 <b>2.</b> Te dan un sticker de sabor: pegalo en tu misión.</div>
+      <div style="margin-bottom:2mm">🪐 <b>2.</b> Despegá el sticker del sabor de tu marcianito y pegalo en tu misión.</div>
       <div style="margin-bottom:2mm">🎁 <b>3.</b> Con 5 stickers, el comercio corta el talón y te da <b>1 marcianito gratis</b>.</div></div>
     <div style="margin-top:2mm;padding:2.5mm 3mm;border-radius:3mm;background:linear-gradient(135deg,rgba(255,210,63,.25),rgba(255,154,61,.15));border:.3mm solid #FFD23F;font-size:7.6pt;line-height:1.35">
       🏆 <b style="color:#FFD23F">¡Completá las 3 misiones!</b><br>Mostrá tu pasaporte y ganá un <b>sobre dorado de figuritas</b> + invitación al <b>club</b>.</div></div>`;
-  const flv = FLAVORS.slice(0, 12);
+  let flv = FLAVORS.filter(f => state.config.available && state.config.available[f.id]); if(!flv.length) flv = FLAVORS; flv = flv.slice(0, 12);
   const flap = `<div style="${PASS_P};${PASS_BG};padding:5mm 6mm;border-right:.25mm dashed rgba(255,255,255,.3)">
     <b style="font-size:11pt;color:#FF7FE3;letter-spacing:.3mm">MISIÓN ESPECIAL</b>
     <div style="font-size:7.5pt;color:#E0DCF5;margin:1mm 0 2.5mm">Marcá cada sabor que probaste. ¡Probá los ${flv.length}!</div>
@@ -3476,16 +3502,16 @@ function passInside(){
 const PAGE = (inner, row, last) => `<div style="width:100%;display:flex;${row ? 'flex-wrap:wrap;justify-content:center;gap:2mm 8mm' : 'flex-direction:column;align-items:center;gap:8mm'};${last ? '' : 'break-after:page;page-break-after:always'}">${inner}</div>`;
 // tira del pasaporte girada 90° para que entren 2 por hoja A4 vertical
 const ROT = strip => `<div style="position:relative;width:86mm;height:271mm;flex:none"><div style="position:absolute;left:0;top:0;width:271mm;height:86mm;transform-origin:0 0;transform:translateX(86mm) rotate(90deg)">${strip}</div></div>`;
-function passportPages(kiosk, sheets = 1){
+function passportPages(kiosk, sheets = 1, pub = ''){
   const head = t => `<div style="width:100%;text-align:center;font:7pt Nunito,sans-serif;color:#777">${esc(brand())} · Pasaporte Galáctico — ${t}</div>`;
   let h = '';
   for(let i = 0; i < sheets; i++){
-    h += PAGE(head('AFUERA (cara 1)') + ROT(passOutside(kiosk)) + ROT(passOutside(kiosk)), true);
+    h += PAGE(head('AFUERA (cara 1)') + ROT(passOutside(kiosk, pub)) + ROT(passOutside(kiosk, pub)), true);
     h += PAGE(head('ADENTRO (cara 2, del otro lado de la misma hoja)') + ROT(passInside()) + ROT(passInside()), true, i === sheets - 1);
   }
   return h;
 }
-function printPassports(kiosk, sheets = 1){ printSheet(passportPages(kiosk, sheets)); }
+function printPassports(kiosk, sheets = 1, pub = ''){ printSheet(passportPages(kiosk, sheets, pub)); }
 /* --- Cartel de mostrador "Juntá stickers acá" (A4) --- */
 function counterSignHTML(kiosk, pub){
   const club = location.origin + location.pathname + (pub ? '?k=' + pub : '?qr=1');
@@ -3537,6 +3563,65 @@ function freezerSignHTML(kiosk, pub){
 }
 const freezerPage = (kiosk, pub, last) => `<div style="width:100%;display:grid;grid-template-columns:92mm 92mm;gap:3mm;justify-content:center;${last ? '' : 'break-after:page;page-break-after:always'}">${[0,1,2,3].map(() => freezerSignHTML(kiosk, pub)).join('')}</div>`;
 function printFreezer(kiosk, pub){ printSheet(freezerPage(kiosk, pub, true)); }
+/* --- Cartel redondo de 20 cm para heladeras: escudo + sabores + QR --- */
+function roundSignHTML(kiosk, pub, D = 200){
+  const club = location.origin + location.pathname + (pub ? '?k=' + pub : '?qr=1');
+  const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=8&data=' + encodeURIComponent(club);
+  let fl = FLAVORS.filter(f => state.config.available && state.config.available[f.id]);
+  if(!fl.length) fl = FLAVORS.slice(0, 12);
+  fl = fl.slice(0, 12);
+  const k = D / 200, mm = v => (v * k).toFixed(2) + 'mm', pt = v => (v * k).toFixed(2) + 'pt';
+  const perRow = fl.length <= 8 ? Math.ceil(fl.length / (fl.length > 4 ? 2 : 1)) : 6, dot = fl.length <= 8 ? 17 : 15;
+  const flv = f => `<div style="width:${mm(dot + 9)};text-align:center">
+      <div style="width:${mm(dot)};height:${mm(dot)};margin:0 auto;border-radius:50%;background:radial-gradient(circle at 34% 28%,${f.c[0]},${f.c[1]} 75%);border:${mm(.6)} solid #fff;display:grid;place-items:center;font-size:${String(f.e).length > 3 ? pt(7) : pt(dot + 3)};font-weight:800;color:#fff;overflow:hidden;box-shadow:0 0 ${mm(3)} ${f.c[1]}">${esc(f.e)}</div>
+      <div style="font-size:${pt(6)};line-height:1.1;font-weight:700;margin-top:${mm(1)};text-transform:uppercase;height:${mm(5)};overflow:hidden">${esc(f.name)}</div></div>`;
+  const rows = []; for(let i = 0; i < fl.length; i += perRow) rows.push(fl.slice(i, i + perRow));
+  return `<div style="width:${mm(200)};height:${mm(200)};border-radius:50%;box-sizing:border-box;position:relative;overflow:hidden;margin:0 auto;flex:none;
+      border:${mm(3.2)} solid #FFD23F;box-shadow:0 0 0 ${mm(.3)} #999;${PASS_BG};font-family:Fredoka,Nunito,sans-serif;color:#fff;text-align:center;break-inside:avoid">
+    <div style="position:absolute;inset:${mm(4)};border-radius:50%;border:${mm(.5)} dashed rgba(57,255,136,.55)"></div>
+    <img src="icons/icon-512.png" alt="" style="position:absolute;left:50%;top:${mm(9)};width:${mm(62)};height:${mm(62)};transform:translateX(-50%);border-radius:${mm(14)}">
+    <div style="position:absolute;left:0;right:0;top:${mm(73)};font-size:${pt(10)};font-weight:800;color:#39FF88;letter-spacing:${mm(.7)}">HELADITOS DE OTRO PLANETA 🛸</div>
+    <div style="position:absolute;left:${mm(30)};right:${mm(30)};top:${mm(81)};background:#ffffff1a;border-radius:${mm(5)};padding:${mm(1.6)} ${mm(3)};font-size:${pt(11)};font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${kiosk ? `🍦 ¡Acá hay marcianitos! · <span style="color:#FFD23F">${esc(kiosk)}</span>` : '🍦 ¡Acá hay marcianitos!'}</div>
+    <div style="position:absolute;left:0;right:0;top:${mm(93)};font-size:${pt(9)};font-weight:800;color:#FFD23F;letter-spacing:${mm(.8)}">SABORES GALÁCTICOS</div>
+    <div style="position:absolute;left:${mm(14)};right:${mm(14)};top:${mm(98.5)};display:flex;flex-direction:column;gap:${mm(1.5)};align-items:center">${rows.map(r => `<div style="display:flex;justify-content:center;gap:${mm(.5)}">${r.map(flv).join('')}</div>`).join('')}</div>
+    <div style="position:absolute;left:0;right:0;bottom:${mm(13)};display:flex;align-items:center;justify-content:center;gap:${mm(3)}">
+      <div style="background:#fff;border-radius:${mm(2.5)};padding:${mm(1.2)};flex:none"><img src="${qr}" alt="" style="width:${mm(26)};height:${mm(26)};display:block"></div>
+      <div style="text-align:left;font-size:${pt(8)};line-height:1.25;max-width:${mm(31)}"><b style="color:#39FF88;font-size:${pt(9.5)};white-space:nowrap">📱 Sumate al club</b><br>Juegos, álbum y premios. ¡Escaneá!</div>
+      <div style="flex:none;width:${mm(33)};height:${mm(33)};border-radius:50%;background:radial-gradient(circle at 35% 28%,#FFF3A0,#FFD23F 55%,#FF9F1C);color:#2a0a4a;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-7deg);box-shadow:0 0 0 ${mm(1.2)} #FFD23F55;margin-left:${mm(1)}">
+        <div style="font-size:${pt(8)};font-weight:800;letter-spacing:${mm(.5)}">PRECIO</div>
+        <div style="font-size:${pt(17)};font-weight:800;line-height:1;margin-top:${mm(1)};white-space:nowrap">$<span style="display:inline-block;width:${mm(20)};border-bottom:${mm(.6)} solid #2a0a4a;margin-left:${mm(.8)}"></span></div>
+        <div style="font-size:${pt(7.5)};font-weight:700;margin-top:${mm(1.2)}">cada uno 🍦</div></div>
+    </div>
+  </div>`;
+}
+function printRoundSign(kiosk, pub){
+  printSheet(`<style>@page{size:A4;margin:4mm}</style><div style="text-align:center;font:7pt Nunito,sans-serif;color:#777;margin-bottom:2mm">${esc(brand())} · Cartel redondo de 20 cm — imprimir en tamaño real (100%) y recortar por el borde. Si tu impresora corta el borde, imprimí al 95%.</div>` + roundSignHTML(kiosk, pub));
+}
+/* --- Cartel A4 para heladera de eventos: el círculo + precio + "pedí la heladera para tu evento" --- */
+function eventSignHTML(){
+  const ph = String(state.config.phone || '').replace(/\D/g, ''), loc = ph.replace(/^549?/, ''), phTxt = loc.length === 10 ? `${loc.slice(0, 3)} ${loc.slice(3, 6)}-${loc.slice(6)}` : (ph ? '+' + ph : '');
+  const star = (x, y, sz, c, ch) => `<div style="position:absolute;left:${x}mm;top:${y}mm;font-size:${sz}pt;color:${c};line-height:1">${ch}</div>`;
+  const deco = [star(6, 6, 22, '#fff', '🪐'), star(181, 8, 20, '#fff', '🛸'), star(8, 186, 16, '#fff', '🌙'), star(182, 188, 16, '#fff', '☄️'),
+    star(18, 30, 9, '#FFD23F', '✦'), star(176, 34, 8, '#39FF88', '✦'), star(5, 150, 8, '#FFD23F', '✦'), star(190, 140, 9, '#7CF7FF', '✦'), star(13, 200, 7, '#7CF7FF', '✦'), star(186, 176, 7, '#FFD23F', '✦')].join('');
+  return `<div style="width:200mm;height:286mm;box-sizing:border-box;position:relative;margin:0 auto;border-radius:7mm;border:1.6mm solid #FFD23F;overflow:hidden;
+      background:radial-gradient(circle at 20% 10%,#3B1E8F,#120A3A 45%,#07051A 100%);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Fredoka,Nunito,sans-serif;color:#fff">
+    <div style="position:absolute;inset:0;background-image:radial-gradient(#ffffff55 .35mm,transparent .5mm),radial-gradient(#ffffff33 .25mm,transparent .4mm);background-size:17mm 19mm,11mm 13mm;background-position:3mm 5mm,8mm 2mm"></div>
+    ${deco}
+    <div style="position:absolute;left:7mm;top:6mm">${roundSignHTML('', '', 184)}</div>
+    <div style="position:absolute;left:8mm;right:8mm;top:196mm;bottom:7mm;display:flex;gap:5mm">
+      <div style="flex:0 0 66mm;border-radius:6mm;background:radial-gradient(circle at 35% 25%,#FFF3A0,#FFD23F 55%,#FF9F1C);color:#2a0a4a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 1.2mm #FFD23F55">
+        <div style="font-size:13pt;font-weight:800;letter-spacing:.8mm">PRECIO</div>
+        <div style="font-size:34pt;font-weight:800;line-height:1;margin-top:2mm">$<span style="display:inline-block;width:40mm;border-bottom:.8mm solid #2a0a4a;margin-left:1.5mm"></span></div>
+        <div style="font-size:11pt;font-weight:700;margin-top:3mm">cada marcianito 🍦</div></div>
+      <div style="flex:1;min-width:0;border-radius:6mm;background:#ffffff14;border:.5mm solid #39FF8877;padding:5mm 6mm;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-size:17pt;font-weight:800;line-height:1.1">🎉 ¿Querés esta heladera <span style="color:#FFD23F">en tu evento?</span></div>
+        <div style="font-size:11pt;line-height:1.35;margin-top:2.5mm;color:#E0DCF5">Cumpleaños, fiestas, escuelas, ferias y eventos de la Comarca. ¡Llevamos los marcianitos!</div>
+        ${phTxt ? `<div style="margin-top:3.5mm;display:inline-flex;align-items:center;gap:2.5mm;align-self:flex-start;background:#25D366;color:#fff;border-radius:99mm;padding:2mm 5mm;font-size:15pt;font-weight:800">💬 ${esc(phTxt)}</div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+function printEventSign(){ printSheet(`<style>@page{size:A4;margin:5mm}</style>` + eventSignHTML()); }
 /* --- Kit del comercio: cartel A4 + carteles del freezer + cartones 5+1 + tarjeta del portal --- */
 function portalCardHTML(r){
   // Tarjeta chica del portal mayorista (8,5 × 5,5 cm): QR secreto del comercio
@@ -3558,18 +3643,54 @@ function printKit(r){
   const ans = prompt(`Kit de ${r.name}\n\n¿Cuántas hojas de cartones 5+1? (6 por hoja; en la primera va también la tarjeta del portal del comercio)`, '2');
   if(ans === null) return;
   const hojas = Math.max(1, Math.min(10, parseInt(ans, 10) || 1));
-  const cards = n => `<div style="width:100%;display:grid;grid-template-columns:92mm 92mm;gap:3mm;justify-content:center;align-content:start${n < hojas - 1 ? ';break-after:page;page-break-after:always' : ''}">${n === 0 ? portalCardHTML(r) : ''}${Array.from({length:n === 0 ? 5 : 6}, () => stampCardHTML(r.name)).join('')}</div>`;
+  const cards = n => `<div style="width:100%;display:grid;grid-template-columns:92mm 92mm;gap:3mm;justify-content:center;align-content:start${n < hojas - 1 ? ';break-after:page;page-break-after:always' : ''}">${n === 0 ? portalCardHTML(r) : ''}${Array.from({length:n === 0 ? 5 : 6}, () => stampCardHTML(r.name, r.pub_code)).join('')}</div>`;
   printSheet(PAGE(counterSignHTML(r.name, r.pub_code)) + freezerPage(r.name, r.pub_code) + Array.from({length:hojas}, (_, n) => cards(n)).join(''));
 }
 
+/* --- Invitar al club a los chicos que anotaron un WhatsApp en el cartón --- */
+const INVK = 'area51-invites';
+function waNumber(t){   // número argentino → formato internacional de WhatsApp (549 + característica + número)
+  let d = String(t || '').replace(/\D/g, '');
+  if(!d) return '';
+  if(d.startsWith('549')) return d.length >= 12 ? d : '';
+  if(d.startsWith('54')) d = d.slice(2);
+  d = d.replace(/^0/, '');
+  if(d.length === 12){ for(const a of [2, 3, 4]){ if(d.slice(a, a + 2) === '15'){ d = d.slice(0, a) + d.slice(a + 2); break; } } }
+  if(d.length === 9 && d.startsWith('15')) d = d.slice(2);
+  if(d.length === 7) d = '294' + d;                        // número local de la Comarca (0294)
+  return d.length === 10 ? '549' + d : '';
+}
+function invRender(){
+  const sel = $('invPv'), prev = sel.value, list = (resellers || []).filter(r => r.active !== false);
+  sel.innerHTML = list.map(r => `<option value="${esc(r.code)}">${esc(r.name)}</option>`).join('') || '<option value="">(no hay puntos de venta)</option>';
+  if(prev && list.some(r => r.code === prev)) sel.value = prev;
+  let q = []; try{ q = JSON.parse(localStorage.getItem(INVK) || '[]'); }catch(e){}
+  $('invList').innerHTML = q.slice(0, 8).map((x, i) => `<li><div class="who"><b>${esc(x.name)}</b><span class="note">+${esc(x.num)} · ${esc(x.pv)} · ${new Date(x.at).toLocaleDateString('es-AR')}</span></div><button class="mini" data-invre="${i}">↻ Reenviar</button></li>`).join('');
+}
+function invText(name, r){
+  const link = location.origin + location.pathname + (r && r.pub_code ? '?k=' + r.pub_code : '?qr=1');
+  return `¡Hola! 👋 Soy Santi de ${brandName()} 👽\n\n${name ? name + ' completó' : 'Completaron'} un cartón de stickers${r ? ' en ' + r.name : ''} 🎉 y nos dejaron este número para invitar${name ? ' a ' + name : 'te'} al club.\n\nSumarse es gratis: tiene su tarjeta, juegos, álbum y participa por premios. Además le regalamos 5 stickers 🎁\n\n👉 Para anotarse: ${link}\n(que ponga el mismo nombre que escribió en el cartón)\n\nSi no querés recibir mensajes, avisame y no te escribo más 🙌`;
+}
+$('invPhone').addEventListener('input', () => { const n = waNumber($('invPhone').value); $('invNum').textContent = $('invPhone').value.trim() ? (n ? `Se va a mandar a: +${n}` : '⚠️ Revisá el número: poné característica + número (ej: 294 4123456)') : ''; });
+$('invSend').addEventListener('click', () => {
+  const num = waNumber($('invPhone').value), name = $('invName').value.trim(), r = (resellers || []).find(x => x.code === $('invPv').value);
+  if(!num){ toast('⚠️ Revisá el número de WhatsApp'); $('invPhone').focus(); return; }
+  let q = []; try{ q = JSON.parse(localStorage.getItem(INVK) || '[]'); }catch(e){}
+  if(q.some(x => x.num === num) && !confirm('A este número ya le mandaste una invitación. ¿Mandar otra?')) return;
+  q.unshift({name:name || 'Sin nombre', num, pv:r ? r.name : '', code:r ? r.code : '', at:Date.now()}); try{ localStorage.setItem(INVK, JSON.stringify(q.slice(0, 50))); }catch(e){}
+  openUrl(`https://wa.me/${num}?text=${encodeURIComponent(invText(name, r))}`, '_blank', 'noopener');
+  $('invName').value = ''; $('invPhone').value = ''; $('invNum').textContent = ''; invRender();
+});
+$('invList').addEventListener('click', e => { const b = e.target.closest('[data-invre]'); if(!b) return; let q = []; try{ q = JSON.parse(localStorage.getItem(INVK) || '[]'); }catch(err){}
+  const x = q[+b.dataset.invre]; if(!x) return; const r = (resellers || []).find(y => y.code === x.code); openUrl(`https://wa.me/${x.num}?text=${encodeURIComponent(invText(x.name === 'Sin nombre' ? '' : x.name, r))}`, '_blank', 'noopener'); });
 /* --- Etiqueta para pegar en cartones/pasaportes ya impresos (8,6 × 1,9 cm · 26 por hoja) --- */
 function cardLabelHTML(){
   return `<div style="width:86mm;height:19mm;box-sizing:border-box;border-radius:2.5mm;border:.4mm solid #FFD23F;${PASS_BG};font-family:Fredoka,Nunito,sans-serif;display:flex;align-items:center;gap:2mm;padding:1.2mm 2.5mm;overflow:hidden;break-inside:avoid">
     <img src="icons/ufo-512.png" alt="" style="width:9mm;height:9mm;border-radius:2mm;flex:none">
     <div style="flex:1;min-width:0;line-height:1.18">
       <div style="font-size:7pt;font-weight:700;white-space:nowrap">Completo = <b style="color:#FFD23F">¡1 GRATIS!</b> y queda en el kiosco</div>
-      <div style="font-size:6.6pt;color:#39FF88;font-weight:700;white-space:nowrap">🏆 Tu nombre como en la web = +5 stickers para premios</div>
-      <div style="font-size:7pt;font-weight:700;margin-top:1mm">Nombre: <span style="display:inline-block;width:52mm;border-bottom:.3mm solid #fff"></span></div>
+      <div style="font-size:6.4pt;color:#39FF88;font-weight:700;white-space:nowrap">🏆 ¿Sin club? Te invitamos por WhatsApp y +5 stickers</div>
+      <div style="font-size:6.8pt;font-weight:700;margin-top:.6mm;white-space:nowrap">Nombre: <span style="display:inline-block;width:15mm;border-bottom:.3mm solid #fff"></span> 📱 WhatsApp adulto: <span style="display:inline-block;width:18mm;border-bottom:.3mm solid #fff"></span></div>
     </div></div>`;
 }
 function printCardLabels(sheets = 1){
@@ -3577,9 +3698,9 @@ function printCardLabels(sheets = 1){
   for(let i = 0; i < sheets; i++) h += `<div style="display:grid;grid-template-columns:86mm 86mm;gap:1mm 4mm;justify-content:center;${i === sheets - 1 ? '' : 'break-after:page;page-break-after:always'}">${Array.from({length:26}, cardLabelHTML).join('')}</div>`;
   printSheet(`<div class="ms-head">${esc(brand())} · Etiquetas para pegar en cartones y pasaportes — 26 por hoja, imprimir al 100% y recortar (o en hoja autoadhesiva)</div>` + h);
 }
-function printStampCards(kiosk, sheets = 1){
+function printStampCards(kiosk, sheets = 1, pub = ''){
   printSheet(`<div class="ms-head">${esc(brand())} · Cartones de stickers${kiosk ? ' · ' + esc(kiosk) : ''} — 6 por hoja, imprimir en tamaño real (100%) y recortar</div>` +
-    Array.from({length:6 * sheets}, () => stampCardHTML(kiosk)).join(''));
+    Array.from({length:6 * sheets}, () => stampCardHTML(kiosk, pub)).join(''));
 }
 
 /* --- Santi: lista y edición de puntos de venta --- */
@@ -3623,7 +3744,7 @@ async function fetchResellers(){
   let {data, error} = await sb.from('resellers').select('*,reseller_redemptions(id,reward,cost,status,created_at),cards(count)').order('created_at');
   if(error) ({data, error} = await sb.from('resellers').select('*,reseller_redemptions(id,reward,cost,status,created_at)').order('created_at'));
   if(error){ $('pvList').innerHTML = '<li class="empty" style="border:none;background:none">Falta correr supabase-puntos-de-venta.sql en Supabase.</li>'; return; }
-  resellers = data || []; renderResellers(); updatePvAlerts();
+  resellers = data || []; renderResellers(); updatePvAlerts(); invRender();
   fetchPvRace();
 }
 function renderPvReqs(){
@@ -3729,6 +3850,7 @@ function renderResellers(){
         <button class="mini" data-pvqr="${esc(r.code)}">🔳 QR</button>
         <button class="mini" data-pvedit="${esc(r.code)}">✏️ Editar</button>
         <button class="mini gift" data-pvkit="${esc(r.code)}">🧰 Kit del comercio</button>
+        <button class="mini" data-pvround="${esc(r.code)}">⭕ Cartel 20 cm</button>
         <button class="mini" data-pvpass="${esc(r.code)}">📕 Pasaportes</button>
         <button class="mini gift" data-pvtal="${esc(r.code)}">🎫 Cargar talones</button>
         <button class="mini" data-pvprint="${esc(r.code)}">🎫 Cartones</button>
@@ -3844,6 +3966,7 @@ $('pvAllAnn').addEventListener('click', () => {
 });
 $('pvList').addEventListener('click', async e => {
   const t = e.target.closest('button'); if(!t) return;
+  { const pc = t.dataset.pvkit || t.dataset.pvround || t.dataset.pvpass || t.dataset.pvprint; const rr = pc && resellers.find(x => x.code === pc); if(rr && !rr.pub_code) toast('⚠️ Este comercio todavía no tiene QR propio: va a salir el QR general del club'); }
   if(t.dataset.pvedit) return openPvEdit(t.dataset.pvedit);
   if(t.dataset.pvann){ const r = resellers.find(x => x.code === t.dataset.pvann); if(r) pvAnnounce(r, false); return; }
   if(t.dataset.pvsend){
@@ -3860,10 +3983,11 @@ $('pvList').addEventListener('click', async e => {
   }
   if(t.dataset.pvtal){ openTalones(t.dataset.pvtal); return; }
   if(t.dataset.pvkit){ const r = resellers.find(x => x.code === t.dataset.pvkit); if(r) printKit(r); return; }
+  if(t.dataset.pvround){ const r = resellers.find(x => x.code === t.dataset.pvround); if(r) printRoundSign(r.name, r.pub_code); return; }
   if(t.dataset.pvpass){
     const r = resellers.find(x => x.code === t.dataset.pvpass);
     const n = Number(prompt(`¿Cuántas hojas de pasaportes para ${r.name}? (2 pasaportes por hoja A4, doble faz)`, '2')) || 0;
-    if(n > 0) printPassports(r.name, Math.min(10, Math.round(n)));
+    if(n > 0) printPassports(r.name, Math.min(10, Math.round(n)), r.pub_code);
     return;
   }
   if(t.dataset.pvpause){
@@ -3886,7 +4010,7 @@ $('pvList').addEventListener('click', async e => {
   if(t.dataset.pvprint){
     const r = resellers.find(x => x.code === t.dataset.pvprint);
     const n = Number(prompt(`¿Cuántas hojas de cartones para ${r.name}? (6 cartones por hoja)`, '1')) || 0;
-    if(n > 0) printStampCards(r.name, Math.min(10, Math.round(n)));
+    if(n > 0) printStampCards(r.name, Math.min(10, Math.round(n)), r.pub_code);
     return;
   }
   if(t.dataset.pvcards){
@@ -4190,6 +4314,8 @@ function qlInfo(){
   if($('qlWhat').value === 'etqcarton') $('qlInfo').textContent = `${26 * hojas} etiquetas de 8,6 × 1,9 cm para pegar en los cartones o pasaportes que ya imprimiste: explican que al completarlo te dan 1 gratis y que con el nombre como en la web suma 5 stickers para los premios. Mejor en hoja autoadhesiva.`;
   if($('qlWhat').value === 'pasaporte') $('qlInfo').textContent = `${2 * hojas} pasaportes (2 por hoja A4). Imprimí en cartulina, doble faz: primero una hoja de prueba para ver cómo da vuelta tu impresora. Para que salgan con el nombre del comercio, usá Puntos de venta → 📕 Pasaportes.`;
   if($('qlWhat').value === 'freezer') $('qlInfo').textContent = '4 carteles de 9,2 × 13,5 cm por hoja A4, con los sabores que tenés prendidos. Imprimí en tamaño real (100%) y recortá. Con el nombre y el QR propio del comercio: Puntos de venta → 🧰 Kit del comercio.';
+  if($('qlWhat').value === 'evento') $('qlInfo').textContent = 'Cartel A4 (20 × 28,6 cm) para la heladera de eventos: el círculo con escudo, sabores y QR, un recuadro de PRECIO para escribir a mano y "¿Querés esta heladera en tu evento?" con tu WhatsApp. Imprimí en tamaño real (100%).';
+  if($('qlWhat').value === 'redondo20') $('qlInfo').textContent = 'Cartel redondo de 20 cm con el escudo, los sabores que tenés prendidos, el QR del club y un círculo de PRECIO para escribir a mano. Con el nombre y el QR propio del comercio: Puntos de venta → ⭕ Cartel 20 cm.';
   if($('qlWhat').value === 'mostrador') $('qlInfo').textContent = 'Cartel A4 para el mostrador del comercio, con un QR para sumarse al club. Con el nombre del comercio: Puntos de venta → 🧰 Kit del comercio.';
   if($('qlWhat').value === 'base') $('qlInfo').textContent += ' Antes de recortar, cubrí la hoja con cinta de embalar o contact transparente: así el sticker de sabor se despega fácil y se puede volver a pegar en el cartón. Imprimí los mini stickers de sabor en 2,5 cm.';
   if($('qlWhat').value === 'cartones') $('qlInfo').textContent = `${6 * hojas} cartones de 9,2 × 8,5 cm (6 por hoja), con una línea para escribir el comercio. Para que salgan con el nombre del kiosco, imprimilos desde Puntos de venta → 🎫 Cartones.`;
@@ -4203,6 +4329,8 @@ $('qlPrint').addEventListener('click', () => {
   if(what === 'pasaporte'){ printPassports('', hojas); return; }
   if(what === 'mostrador'){ printCounterSign(''); return; }
   if(what === 'freezer'){ printFreezer('', ''); return; }
+  if(what === 'redondo20'){ printRoundSign('', ''); return; }
+  if(what === 'evento'){ printEventSign(); return; }
   if(what === 'mayorista'){ printSheet('<img class="qposter" src="print/folleto-mayorista.jpg" alt="Folleto para comercios">'); return; }
   const t = QL_TYPES[what], total = t.per * hojas;
   printSheet(`<div class="ms-head">${esc(brand())} · ${t.name} ${cm(t.w)} × ${cm(t.h)} cm — imprimir en tamaño real (100%) y recortar por el borde gris</div>` +
