@@ -2,7 +2,7 @@
    - La página: siempre busca la versión nueva en internet y, si no hay conexión, usa la copia guardada.
    - Librerías y fuentes (Supabase JS, Google Fonts): se guardan para que la web y los juegos funcionen sin internet.
    - Los datos (pedidos, stickers, premios) van siempre directo a Supabase: sin conexión se envían después. */
-const CACHE = 'area51-v41';
+const CACHE = 'area51-v43';
 const BASICS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png', './icons/ufo-512.png', './icons/icon-maskable-512.png'];
 const CDN = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Special+Elite&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap'];
