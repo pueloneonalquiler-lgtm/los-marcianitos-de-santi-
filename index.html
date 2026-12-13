@@ -4941,7 +4941,7 @@ function renderLive(){ if(!live) return; renderLanes(); renderLiveCenter(); }
 
 /* =================== ARCADE GALÁCTICO =================== */
 const GAMES = {
-  rescate:{n:'Operación Piltriquitrón', e:'🧊', how:'3 misiones en primera persona dentro del Piltriquitrón: rescatá al Duende y llevalo a la nave, cruzá los túneles de la mina y recuperá la receta secreta. Izquierda de la pantalla: caminar · derecha: mirar · tocá o ❄️ para disparar · ⛶ pantalla completa.'},
+  rescate:{n:'Operación Piltriquitrón', e:'🧊', how:'3 misiones en primera persona dentro del Piltriquitrón: rescatá al Duende y llevalo a la nave, cruzá los túneles de la mina y recuperá la receta secreta. Tu escopeta lanza marcianitos congelantes (6 por cargador, recarga sola; juntá heladeritas 📦 para tener más). Izquierda de la pantalla: caminar · derecha: mirar · tocá o 🍦 para disparar · ⛶ pantalla completa.'},
   duende:{n:'Misión Duende', e:'🗺️', how:'Volá sobre el mapa de la Comarca: rescatá al Marcianito Duende, recargá energía helada y llevalo a salvo. Tocá y arrastrá hacia donde querés volar. ¡En cada lugar aprendés algo de la Comarca!'},
   mision:{n:'Misión Comarca', e:'🏔️', how:'Despegá del Cerro Piltriquitrón, cruzá Lago Puelo, pasá por El Hoyo y llegá a la cumbre del Cerro Pirque. Arrastrá el dedo para volar: la nave dispara sola. ¡Destruí a los Derretidores antes de que derritan los marcianitos!'},
   laberinto:{n:'Laberinto Galáctico', e:'🌀', how:'Llevá la nave 🛸 hasta el marcianito 🍦. ¡Todos juegan el mismo laberinto esta semana!'},
@@ -6293,7 +6293,7 @@ document.addEventListener('keyup', e => { if(!md) return; const k = {ArrowLeft:'
 /* --- Operación Piltriquitrón: primera persona con pistola congeladora (raycasting tipo Wolfenstein) ---
    Misión 1: Bosque Tallado (rescatar al Duende y llevarlo a la nave) · Misión 2: Túneles de la mina · Misión 3: Laboratorio de hielo (jefe + receta + escape) */
 let rp = null, rpTex = null;
-const RP_LV = {facil:{zsp:.8, tsp:.75, fire:2.9, boss:12, esc:70}, medio:{zsp:1.05, tsp:.95, fire:2.2, boss:16, esc:55}, dificil:{zsp:1.3, tsp:1.15, fire:1.6, boss:20, esc:45}};
+const RP_LV = {facil:{zsp:.8, tsp:.75, fire:2.9, boss:30, esc:70, ammo:30}, medio:{zsp:1.05, tsp:.95, fire:2.2, boss:40, esc:55, ammo:24}, dificil:{zsp:1.3, tsp:1.15, fire:1.6, boss:50, esc:45, ammo:18}};
 const RP_MISSIONS = [null,
   {key:'rescate', n:'Rescate en el Bosque Tallado', e:'🌲', out:true, map:[
     'RRRRRRRRRRRRRRRRRRRR','RRRRRRRRDDDRRRRRRRRR','R######..C..#######R','R###S..Z....Z.S####R','R###.....T......###R','R####.###.###.#####R','R##M..###.###..Z###R',
@@ -6404,7 +6404,7 @@ function rpLoad(n){
     else if(ch === 'T') put({k:'t', hp:3, awake:false, ph:Math.random() * 6});
     else if(ch === 'G') put({k:'g', hp:2, ph:Math.random() * 6});
     else if(ch === 'B') put({k:'b', hp:1, ph:Math.random() * 6, cx:c.x, cy:c.y});
-    else if(ch === 'O') put({k:'o', hp:4, cd:2, ph:Math.random() * 6});
+    else if(ch === 'O') put({k:'o', hp:6, cd:2, ph:Math.random() * 6});
     else if(ch === 'J') put({k:'j', hp:m.cfg.boss, max:m.cfg.boss, cd:2, ph:0, x0:c.x});
     else if(ch === 'S') put({k:'s', solid:true});
     else if(ch === 'M') put({k:'m'});
@@ -6418,7 +6418,9 @@ function rpLoad(n){
   }));
   const foes = 'ztgbo';
   Object.assign(m, {px, py, pa:-Math.PI / 2, lives:3, inv:0, hurt:0, recoil:0, beam:0, cool:0, phase:'intro', pt:0, frozen:0, total:m.ents.filter(e => foes.includes(e.k)).length,
-    msg:'', msgT:0, signSeen:false, step:0, hasKey:false, hasRecipe:false, escape:0, duende:null, trail:[], brief:M.brief(m.name + (m.name.endsWith('.') ? '' : '.'))});
+    msg:'', msgT:0, signSeen:false, step:0, hasKey:false, hasRecipe:false, escape:0, duende:null, trail:[], brief:M.brief(m.name + (m.name.endsWith('.') ? '' : '.')),
+    mag:RP_MAG, reserve:m.cfg.ammo, pshots:[], splats:[], pump:0, reloadWait:0, loadT:0, loading:0, regen:0});
+  rpPlaceAmmo(n === 1 ? 5 : 6);
   gmHearts(3, `${M.e} Misión ${n}`);
   $('gMsg').textContent = `${M.e} Misión ${n}: ${M.n} · tocá para empezar`;
 }
@@ -6426,7 +6428,7 @@ function rpTap(){
   if(rp.phase === 'intro'){ if(rp.pt * 32 < rp.brief.length){ rp.pt = rp.brief.length / 32 + .01; return; } rp.phase = rp.mission === 1 ? 'land' : 'play'; rp.pt = 0; if(rp.phase === 'play') rpBegin(); try{ sfx('bright'); }catch(e){} return; }
   if(rp.phase === 'won' && rp.pt > 1.2 && !rp.done){ rp.done = true; if(rp.full) rpFull(false); gameWon(); }
 }
-function rpBegin(){ $('gMsg').textContent = '🕹️ Izquierda: caminar · Derecha: mirar · Tocá o ❄️ para disparar'; rpSay(rp.mission === 1 ? '🌲 Bosque Tallado · Buscá la jaula del Duende' : rp.mission === 2 ? '⛏️ Buscá la tarjeta azul 🔷' : '🧊 El Gran Derretidor está al fondo del laboratorio'); }
+function rpBegin(){ $('gMsg').textContent = '🕹️ Izquierda: caminar · Derecha: mirar · Tocá o 🍦 para disparar marcianitos'; rpSay(rp.mission === 1 ? '🌲 Bosque Tallado · Buscá la jaula del Duende' : rp.mission === 2 ? '⛏️ Buscá la tarjeta azul 🔷' : '🧊 El Gran Derretidor está al fondo del laboratorio'); }
 function rpObjective(){ const m = rp;
   if(m.mission === 1) return m.step === 0 ? '🎯 Liberá al Duende' : '🛸 Llevá al Duende a la nave';
   if(m.mission === 2) return m.hasKey ? '🛗 Abrí la puerta y llegá a la salida' : '🔷 Buscá la tarjeta azul';
@@ -6435,23 +6437,66 @@ function rpObjective(){ const m = rp;
 function rpSay(t){ if(!rp) return; rp.msg = t; rp.msgT = 2.6; }
 function rpLos(x0, y0, x1, y1){ const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d * 6); for(let i = 1; i < n; i++){ const k = i / n; if(rpSolid(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k)) return false; } return true; }
 const RP_FOES = 'ztgboj';
+/* --- Escopeta Marcianitera: lanza 5 marcianitos congelantes en abanico, cargador de 6 y recarga sola de a uno --- */
+const RP_MAG = 6, RP_POPC = ['#ff4fb0', '#FFD23F', '#39FF88', '#7CF7FF', '#9B5CFF', '#FF8A00'];
 function rpFire(){
   const m = rp; if(!m || m.phase !== 'play' || m.cool > 0) return;
-  m.cool = .3; m.recoil = 1; m.beam = .12; try{ sfx('flip'); }catch(e){}
-  const wall = m.zbuf[Math.floor(m.zbuf.length / 2)] || 20; let best = null;
-  m.ents.forEach(e => { if(!(RP_FOES.includes(e.k) && e.hp > 0)) return; const dx = e.x - m.px, dy = e.y - m.py, d = Math.hypot(dx, dy);
-    let a = Math.atan2(dy, dx) - m.pa; a = Math.atan2(Math.sin(a), Math.cos(a)); const size = e.k === 'j' ? .9 : .38;
-    if(Math.abs(a) < Math.atan(size / d) + .03 && d < wall + .3 && (!best || d < best.d)) best = {e, d}; });
-  if(!best) return;
-  const e = best.e; e.hp--; e.fl = .15;
+  if(m.mag <= 0){ if(m.msgT <= 0) rpSay(m.reserve > 0 ? '🔄 ¡Recargando marcianitos!' : '🍦 ¡Sin marcianitos! Buscá heladeritas 🧊📦 (la mochila fabrica de a uno)'); m.reloadWait = 0; m.cool = .25; return; }
+  m.mag--; m.cool = .6; m.recoil = 1; m.pump = .45; m.beam = .1; m.reloadWait = m.mag ? 1.1 : .35; m.loadT = 0;
+  try{ sfx('flip'); }catch(e){}
+  for(let i = 0; i < 5; i++){ const a = m.pa + (i - 2) * .065 + (Math.random() - .5) * .03;
+    m.pshots.push({x:m.px + Math.cos(a) * .25, y:m.py + Math.sin(a) * .25, vx:Math.cos(a) * 9, vy:Math.sin(a) * 9, life:1.2, c:RP_POPC[(i + m.mag) % 6], r:Math.random() * 6}); }
+}
+function rpDamage(e){
+  const m = rp; e.hp--; e.fl = .15;
   if(e.k === 't' && !e.awake){ e.awake = true; rpSay('🪵 ¡Era un tronco viviente!'); }
   if(e.k === 'g' && e.hp === 1 && !e.small){ e.small = true; m.ents.push({x:e.x + .3, y:e.y + .2, k:'g', hp:1, small:true, ph:Math.random() * 6}); m.total++; rpSay('🟢 ¡La gelatina se dividió en dos!'); }
   if(e.hp > 0) return;
   e.frozenAt = performance.now(); if(e.k !== 'j') m.frozen++; try{ sfx('bright'); }catch(err){}
   for(let i = 0; i < 14; i++) m.parts.push({x:m.W / 2, y:m.H * .45, vx:(Math.random() - .5) * 220, vy:(Math.random() - .7) * 200, t:0, c:['#bff4ff', '#7CF7FF', '#ffffff'][i % 3]});
-  if(e.k === 'j'){ confettiSafe(); rpSay('👑 ¡CONGELASTE AL GRAN DERRETIDOR! Agarrá la receta 📜'); m.msgT = 4; m.ents.forEach(o2 => { if(RP_FOES.includes(o2.k) && o2.hp > 0){ o2.hp = 0; o2.frozenAt = performance.now(); } }); }
-  else { if(Math.random() < .35) m.ents.push({x:e.x + .01, y:e.y + .01, k:'m'}); rpSay(['🧊 ¡Congelado!', '❄️ ¡Quedó hecho un marcianito de hielo!', '🧊 ¡Uno menos!'][m.frozen % 3]); }
+  if(e.k === 'j'){ confettiSafe(); rpSay('👑 ¡CONGELASTE AL GRAN DERRETIDOR! Agarrá la receta 📜'); m.msgT = 4; m.pshots = []; m.ents.forEach(o2 => { if(RP_FOES.includes(o2.k) && o2.hp > 0){ o2.hp = 0; o2.frozenAt = performance.now(); } }); }
+  else { const r = Math.random(); if(r < .4) m.ents.push({x:e.x + .01, y:e.y + .01, k:'a'}); else if(r < .6) m.ents.push({x:e.x + .01, y:e.y + .01, k:'m'});
+    rpSay(['🧊 ¡Congelado!', '❄️ ¡Quedó hecho un marcianito de hielo!', '🧊 ¡Uno menos!'][m.frozen % 3]); }
   gmHearts(m.lives, `🧊 ${m.frozen}/${m.total}`);
+}
+function rpPlaceAmmo(n){
+  const m = rp, cells = [];
+  m.map.forEach((row, y) => row.forEach((c, x) => { if(c !== '.') return;
+    const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !RP_WALL.includes((m.map[y + dy] || [])[x + dx] || 'R')).length;
+    if(open >= 2 && Math.hypot(x + .5 - m.px, y + .5 - m.py) > 3 && !m.ents.some(e => Math.hypot(e.x - x - .5, e.y - y - .5) < 1)) cells.push([x + .5, y + .5]); }));
+  const out = []; for(let k = 0; k < 300 && out.length < n && cells.length; k++){ const c = cells[Math.floor(Math.random() * cells.length)]; if(out.every(o => Math.hypot(o[0] - c[0], o[1] - c[1]) > 3.5)) out.push(c); }
+  out.forEach(([x, y]) => m.ents.push({x, y, k:'a'}));
+}
+function rpAmmoUpdate(dt){
+  const m = rp; m.pump = Math.max(0, m.pump - dt); m.loading = Math.max(0, m.loading - dt);
+  if(m.mag < RP_MAG && m.reserve > 0 && m.cool <= 0){ m.reloadWait -= dt;
+    if(m.reloadWait <= 0){ m.loadT += dt; if(m.loadT >= .28){ m.loadT = 0; m.mag++; m.reserve--; m.loading = .2; try{ if(m.mag === RP_MAG) sfx('flip'); }catch(e){} } } }
+  if(m.mag + m.reserve === 0){ m.regen += dt; if(m.regen > 2.2){ m.regen = 0; m.reserve++; } } else m.regen = 0;
+  m.pshots.forEach(s => { const st = 3; for(let k = 0; k < st && s.life > 0; k++){ s.x += s.vx * dt / st; s.y += s.vy * dt / st;
+      if(rpSolid(s.x, s.y)){ s.life = 0; m.splats.push({x:s.x - s.vx * .012, y:s.y - s.vy * .012, t:.35, c:s.c}); break; }
+      for(const e of m.ents){ if(RP_FOES.includes(e.k) && e.hp > 0 && Math.hypot(e.x - s.x, e.y - s.y) < (e.k === 'j' ? .85 : .42)){ s.life = 0; m.splats.push({x:s.x, y:s.y, t:.35, c:s.c}); rpDamage(e); break; } } }
+    s.life -= dt; s.r += dt * 14; });
+  m.pshots = m.pshots.filter(s => s.life > 0);
+  m.splats.forEach(p => p.t -= dt); m.splats = m.splats.filter(p => p.t > 0);
+}
+function rpPel(ctx, x, y, sc, s){
+  const L = Math.max(4, sc * .16); ctx.save(); ctx.translate(x, y); ctx.rotate(s.r);
+  ctx.fillStyle = 'rgba(191,244,255,.35)'; ctx.beginPath(); ctx.arc(0, 0, L * .9, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e9c48a'; ctx.fillRect(-L * .07, L * .2, L * .14, L * .45);
+  ctx.fillStyle = s.c; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-L * .2, -L * .55, L * .4, L * .8, L * .18) : ctx.rect(-L * .2, -L * .55, L * .4, L * .8); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fillRect(-L * .12, -L * .45, L * .07, L * .5); ctx.restore();
+}
+function rpSplat(ctx, x, y, sc, p){
+  const k = 1 - p.t / .35, r = sc * (.08 + k * .22); ctx.globalAlpha = 1 - k;
+  for(let i = 0; i < 7; i++){ const a = i * .9; ctx.fillStyle = i % 2 ? '#ffffff' : p.c; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r * .8, Math.max(1.5, sc * .03 * (1 - k * .5)), 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#bff4ff'; ctx.beginPath(); ctx.arc(x, y, r * .4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+}
+function rpAmmoBox(ctx, x, fy, sc, t){
+  const w = sc * .38, h = sc * .24, y = fy - h - Math.abs(Math.sin(t * 3)) * sc * .03;
+  ctx.fillStyle = 'rgba(124,247,255,.18)'; ctx.beginPath(); ctx.ellipse(x, fy, w * .8, sc * .05, 0, 0, Math.PI * 2); ctx.fill();
+  ['#ff4fb0', '#FFD23F', '#39FF88'].forEach((c, i) => { const px = x + (i - 1) * w * .26; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - w * .08, y - h * .7, w * .16, h * .9, w * .06) : ctx.rect(px - w * .08, y - h * .7, w * .16, h * .9); ctx.fill(); });
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#3D7BFF'); g.addColorStop(1, '#1d3a8a'); ctx.fillStyle = g; ctx.fillRect(x - w / 2, y, w, h);
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - w / 2, y, w, h * .18); ctx.fillStyle = '#FFD23F'; ctx.font = `bold ${Math.max(6, Math.round(sc * .07))}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('+6', x, y + h * .78);
 }
 function rpHit(){
   const m = rp; if(m.inv > 0 || m.done || m.phase !== 'play') return;
@@ -6475,6 +6520,7 @@ function rpLoop(now){
   if(m.phase === 'menu'){ rpMenu(ctx, W, H, t); m.raf = requestAnimationFrame(rpLoop); return; }
   if(m.phase === 'land' && m.pt > 2.4){ m.phase = 'play'; m.pt = 0; rpBegin(); }
   m.inv = Math.max(0, m.inv - dt); m.hurt = Math.max(0, m.hurt - dt); m.recoil = Math.max(0, m.recoil - dt * 6); m.beam = Math.max(0, m.beam - dt); m.cool = Math.max(0, m.cool - dt);
+  if(m.phase === 'play') rpAmmoUpdate(dt);
   if(m.phase === 'play') rpUpdate(dt, t);
   if(m.phase === 'intro' || m.phase === 'land'){ rpIntro(ctx, W, H, t); rpFullBtn(ctx, W); m.raf = requestAnimationFrame(rpLoop); return; }
   rpRender(ctx, W, H, t, dt);
@@ -6513,6 +6559,7 @@ function rpUpdate(dt, t){
   m.shots = m.shots.filter(s => s.life > 0);
   // objetos y objetivos
   m.ents.forEach(e => { const d = Math.hypot(e.x - m.px, e.y - m.py);
+    if(e.k === 'a' && !e.got && d < .55){ e.got = true; m.reserve += 6; try{ sfx('bright'); }catch(err){} rpSay('🧊📦 ¡Heladerita! +6 marcianitos'); }
     if(e.k === 'm' && !e.got && d < .55){ e.got = true; try{ sfx('bright'); }catch(err){} if(m.lives < 3){ m.lives++; rpSay('🍦 ¡Marcianito! +1 vida'); } else rpSay('🍦 ¡Marcianito! Vida llena'); gmHearts(m.lives, `🧊 ${m.frozen}/${m.total}`); }
     if(e.k === 'i' && d < 1.3 && !m.signSeen){ m.signSeen = true; rpSay(m.M.dato); m.msgT = 4.5; }
     if(e.k === 'key' && !e.got && d < .6){ e.got = true; m.hasKey = true; try{ sfx('bright'); }catch(err){} rpSay('🔷 ¡Tarjeta azul! Ahora abrí la puerta'); }
@@ -6575,13 +6622,13 @@ function rpRender(ctx, W, H, t, dt){
     ctx.fillStyle = fogS(fog); ctx.fillRect(i * cw, y0, cw + .6, lh);
   }
   // sprites
-  const list = [...m.ents.map(e => ({e, x:e.x, y:e.y})), ...m.shots.map(s => ({s, x:s.x, y:s.y})), ...(m.duende ? [{du:true, x:m.duende.x, y:m.duende.y}] : [])]
+  const list = [...m.ents.map(e => ({e, x:e.x, y:e.y})), ...m.shots.map(s => ({s, x:s.x, y:s.y})), ...m.pshots.map(q => ({q, x:q.x, y:q.y})), ...m.splats.map(sp => ({sp, x:sp.x, y:sp.y})), ...(m.duende ? [{du:true, x:m.duende.x, y:m.duende.y}] : [])]
     .map(o2 => { const dx = o2.x - m.px, dy = o2.y - m.py; let a = Math.atan2(dy, dx) - m.pa; a = Math.atan2(Math.sin(a), Math.cos(a)); return {...o2, a, d:Math.hypot(dx, dy) * Math.cos(a)}; })
     .filter(o2 => o2.d > .15 && Math.abs(o2.a) < FOV).sort((p, q) => q.d - p.d);
   list.forEach(o2 => {
     const sx = W / 2 + Math.tan(o2.a) / half * W / 2, sc = K / o2.d, fog = Math.min(.8, o2.d / 10);
-    const e = o2.e, kind = o2.s ? 'shot' : o2.du ? 'du' : e.k;
-    const wdt = sc * (kind === 'shot' ? .3 : kind === 'n' ? 1.6 : kind === 'j' ? 2 : 1);
+    const e = o2.e, kind = o2.s ? 'shot' : o2.q ? 'pel' : o2.sp ? 'spl' : o2.du ? 'du' : e.k;
+    const wdt = sc * (kind === 'shot' || kind === 'pel' ? .3 : kind === 'spl' ? .7 : kind === 'n' ? 1.6 : kind === 'j' ? 2 : 1);
     const c0 = Math.max(0, Math.floor((sx - wdt / 2) / cw)), c1 = Math.min(NR - 1, Math.floor((sx + wdt / 2) / cw));
     const vis = []; for(let c = c0; c <= c1; c++) if(m.zbuf[c] > o2.d) vis.push(c);
     if(!vis.length) return;
@@ -6595,6 +6642,9 @@ function rpRender(ctx, W, H, t, dt){
     else if(kind === 'b'){ if(e.hp > 0) rpBat(ctx, sx, hor - sc * .2 + Math.sin(t * 5 + e.ph) * sc * .06, sc, t, e.fl); else rpIce(ctx, sx, fy, sc * .7, '🦇'); }
     else if(kind === 'o'){ if(e.hp > 0) rpBot(ctx, sx, fy, sc, t, e.fl); else rpIce(ctx, sx, fy, sc * 1.1, '🤖'); }
     else if(kind === 'm') rpPop(ctx, sx, fy, sc, t);
+    else if(kind === 'pel') rpPel(ctx, sx, hor + sc * .05, sc, o2.q);
+    else if(kind === 'spl') rpSplat(ctx, sx, hor, sc, o2.sp);
+    else if(kind === 'a') rpAmmoBox(ctx, sx, fy, sc, t);
     else if(kind === 'i') rpSign(ctx, sx, fy, sc);
     else if(kind === 'c') rpCage(ctx, sx, fy, sc, t, e.open);
     else if(kind === 'n') rpShip(ctx, sx, fy, sc, t);
@@ -6606,7 +6656,7 @@ function rpRender(ctx, W, H, t, dt){
     if(fog > .05){ ctx.fillStyle = fogS(fog * .7); ctx.fillRect(sx - wdt, 0, wdt * 2, VH); }
     ctx.restore();
   });
-  if(m.beam > 0){ ctx.strokeStyle = 'rgba(124,247,255,.55)'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(W * .66, VH * .82); ctx.lineTo(W / 2, hor); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+  
   gmParts(ctx, m.parts, dt);
   rpGun(ctx, W, VH, t, m);
   ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(W / 2 - 7, hor); ctx.lineTo(W / 2 - 2, hor); ctx.moveTo(W / 2 + 2, hor); ctx.lineTo(W / 2 + 7, hor); ctx.moveTo(W / 2, hor - 7); ctx.lineTo(W / 2, hor - 2); ctx.moveTo(W / 2, hor + 2); ctx.lineTo(W / 2, hor + 7); ctx.stroke();
@@ -6703,16 +6753,46 @@ function rpShip(ctx, x, fy, sc, t){
   for(let i = 0; i < 7; i++){ ctx.fillStyle = ['#FF2D78', '#FFD23F', '#39FF88'][(i + Math.floor(t * 4)) % 3]; ctx.beginPath(); ctx.arc(x - s * .36 + i * s * .12, y + s * .03, s * .018, 0, Math.PI * 2); ctx.fill(); }
 }
 function rpGun(ctx, W, H, t, m){
-  const sz = Math.min(1.6, Math.max(1, H / 340)), bob = (m.joy || m.keys.w || m.keys.s) ? Math.sin(t * 9) * 4 : Math.sin(t * 2) * 1.5, rc = m.recoil * 10;
-  const x = W * .66, y = H * .84 + bob + rc, A = Number.isInteger(m.av) ? AVATARS[m.av] : null;
-  ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz); ctx.rotate(-.22);
-  ctx.fillStyle = A ? A.c : '#39FF88'; ctx.beginPath(); ctx.ellipse(18, 40, 26, 18, -.4, 0, Math.PI * 2); ctx.fill();
-  const g = ctx.createLinearGradient(-16, 0, 16, 0); g.addColorStop(0, '#9aa3b5'); g.addColorStop(.5, '#f4f6fb'); g.addColorStop(1, '#7b8296');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-14, -46, 28, 82, 10) : ctx.rect(-14, -46, 28, 82); ctx.fill();
-  ctx.fillStyle = '#2a2f45'; ctx.fillRect(-14, -12, 28, 6);
-  const cg = ctx.createRadialGradient(0, -30, 0, 0, -30, 14); cg.addColorStop(0, '#fff'); cg.addColorStop(.4, '#7CF7FF'); cg.addColorStop(1, 'rgba(47,168,255,0)'); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, -30, 14, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#5c6275'; ctx.fillRect(-7, -58, 14, 14); ctx.fillStyle = m.cool > 0 ? '#2FA8FF' : '#bff4ff'; ctx.fillRect(-5, -60, 10, 4);
+  const sz = Math.min(1.6, Math.max(.95, Math.min(W * 1.25, H) / 340)), walk = m.joy || m.keys.w || m.keys.s, bob = walk ? Math.sin(t * 9) * 4 : Math.sin(t * 2) * 1.5, rc = m.recoil * 14;
+  const x = W * (W < H ? .7 : .64) + (walk ? Math.cos(t * 4.5) * 3 : 0), y = H * .86 + bob + rc, A = Number.isInteger(m.av) ? AVATARS[m.av] : null;
+  const pumpK = m.pump > 0 ? Math.sin((1 - m.pump / .45) * Math.PI) : 0, pumpY = pumpK * 16 + (m.loading > 0 ? Math.sin(m.loading / .2 * Math.PI) * 5 : 0);
+  ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz); ctx.rotate(-.2);
+  // fogonazo de escarcha
+  if(m.beam > 0){ const k = m.beam / .1, g = ctx.createRadialGradient(0, -108, 0, 0, -108, 46 * k + 10); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.4, 'rgba(124,247,255,.7)'); g.addColorStop(1, 'rgba(124,247,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -108, 46 * k + 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4 + t; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 8, -108 + Math.sin(a) * 8); ctx.lineTo(Math.cos(a) * (20 + 18 * k), -108 + Math.sin(a) * (20 + 18 * k)); ctx.stroke(); } }
+  // mano de atrás (en la culata)
+  ctx.fillStyle = A ? A.c : '#39FF88'; ctx.beginPath(); ctx.ellipse(8, 56, 24, 17, -.3, 0, Math.PI * 2); ctx.fill();
+  // culata
+  ctx.fillStyle = '#5a2e8a'; ctx.beginPath(); ctx.moveTo(-14, 30); ctx.lineTo(14, 30); ctx.lineTo(20, 74); ctx.lineTo(-12, 74); ctx.closePath(); ctx.fill();
+  // cuerpo
+  const gb = ctx.createLinearGradient(-20, 0, 20, 0); gb.addColorStop(0, '#2a1f55'); gb.addColorStop(.5, '#4b3a8f'); gb.addColorStop(1, '#22184a');
+  ctx.fillStyle = gb; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-20, -22, 40, 56, 8) : ctx.rect(-20, -22, 40, 56); ctx.fill();
+  ctx.strokeStyle = '#39FF88'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-17, -16); ctx.lineTo(-17, 28); ctx.moveTo(17, -16); ctx.lineTo(17, 28); ctx.stroke();
+  ctx.fillStyle = '#39FF88'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('AREA', 0, 4); ctx.fillText('51', 0, 13);
+  // tubo-cargador transparente con los marcianitos cargados
+  ctx.fillStyle = 'rgba(124,247,255,.22)'; ctx.strokeStyle = 'rgba(191,244,255,.85)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-30, -96, 14, 76, 6) : ctx.rect(-30, -96, 14, 76); ctx.fill(); ctx.stroke();
+  for(let i = 0; i < RP_MAG; i++){ if(i >= m.mag) continue; const py = -30 - i * 11.5; ctx.fillStyle = '#e9c48a'; ctx.fillRect(-24, py + 4, 2, 4); ctx.fillStyle = RP_POPC[i % 6]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-27, py - 6, 8, 11, 3) : ctx.rect(-27, py - 6, 8, 11); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(-25.5, py - 4, 1.5, 6); }
+  // caño ancho tipo trompeta
+  const gs = ctx.createLinearGradient(-18, 0, 18, 0); gs.addColorStop(0, '#9aa3b5'); gs.addColorStop(.45, '#f4f6fb'); gs.addColorStop(1, '#6b7389');
+  ctx.fillStyle = gs; ctx.beginPath(); ctx.moveTo(-13, -22); ctx.lineTo(13, -22); ctx.lineTo(15, -92); ctx.lineTo(21, -104); ctx.lineTo(-21, -104); ctx.lineTo(-15, -92); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7CF7FF'; [-50, -70].forEach(yy => ctx.fillRect(-14, yy, 28, 3));
+  ctx.fillStyle = '#1b1e2b'; ctx.beginPath(); ctx.ellipse(0, -104, 21, 6, 0, 0, Math.PI * 2); ctx.fill();
+  if(m.mag > 0){ ctx.fillStyle = RP_POPC[(m.mag - 1) % 6]; ctx.beginPath(); ctx.ellipse(0, -104, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = '#bff4ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -104, 21, 6, 0, 0, Math.PI * 2); ctx.stroke();
+  // corredera (pump) con la mano de adelante
+  const gy = -66 + pumpY; ctx.fillStyle = '#FF8A00'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-33, gy, 22, 26, 6) : ctx.rect(-33, gy, 22, 26); ctx.fill();
+  ctx.strokeStyle = '#b35a00'; ctx.lineWidth = 1.5; for(let k = 1; k < 4; k++){ ctx.beginPath(); ctx.moveTo(-31, gy + k * 6.5); ctx.lineTo(-13, gy + k * 6.5); ctx.stroke(); }
+  ctx.fillStyle = A ? A.c : '#39FF88'; ctx.beginPath(); ctx.ellipse(-40, gy + 14, 13, 16, .2, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
+}
+function rpAmmoHud(ctx, W, H, t, m){
+  const bx = W - 50, by = H - 98, n = RP_MAG;
+  ctx.fillStyle = 'rgba(11,7,38,.7)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 46, by - 14, 92, 30, 10) : ctx.rect(bx - 46, by - 14, 92, 30); ctx.fill();
+  for(let i = 0; i < n; i++){ const px = bx - 38 + i * 10, on = i < m.mag; ctx.fillStyle = on ? RP_POPC[i % 6] : 'rgba(255,255,255,.15)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px, by - 9, 7, 13, 3) : ctx.rect(px, by - 9, 7, 13); ctx.fill(); if(on){ ctx.fillStyle = '#e9c48a'; ctx.fillRect(px + 2.5, by + 4, 2, 4); } }
+  ctx.font = '800 11px Nunito, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = m.reserve ? '#fff' : '#FF8A00'; ctx.fillText('+' + m.reserve, bx + 42, by); ctx.textBaseline = 'alphabetic';
+  if(m.mag === 0 && Math.floor(t * 3) % 2){ ctx.textAlign = 'center'; ctx.font = '800 11px Nunito, sans-serif'; ctx.fillStyle = '#FFD23F'; ctx.fillText(m.reserve ? '🔄 RECARGANDO' : '🍦 SIN MARCIANITOS', W / 2, H * .5 + 30); }
 }
 function rpFullBtn(ctx, W){
   ctx.fillStyle = 'rgba(11,7,38,.65)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W - 42, 6, 34, 30, 8) : ctx.rect(W - 42, 6, 34, 30); ctx.fill();
@@ -6721,7 +6801,8 @@ function rpFullBtn(ctx, W){
 }
 function rpHud(ctx, W, H, t, m){
   ctx.fillStyle = 'rgba(124,247,255,.18)'; ctx.strokeStyle = 'rgba(191,244,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W - 50, H - 50, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('❄️', W - 50, H - 49);
+  ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🍦', W - 50, H - 49);
+  rpAmmoHud(ctx, W, H, t, m); ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const A = Number.isInteger(m.av) ? AVATARS[m.av] : null, cx = 36, cy = H - 38;
   ctx.fillStyle = 'rgba(11,7,38,.75)'; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = A ? A.c : '#3a3360'; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = m.hurt ? '#FF2D78' : '#39FF88'; ctx.lineWidth = 3; ctx.stroke();
