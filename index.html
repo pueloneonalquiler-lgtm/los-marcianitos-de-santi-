@@ -612,6 +612,12 @@ select.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--l
 .arc-gal small{font-size:12px;color:var(--muted);line-height:1.3}
 .arc-gal .best{margin-top:auto;font-size:11px;font-weight:800;color:var(--yellow)}
 .kit-list{display:flex;flex-direction:column;gap:8px}
+.pvcl-tools{display:flex;gap:8px;margin-bottom:10px}.pvcl-tools input{flex:1;min-width:0}.pvcl-tools select{width:auto}
+.pvcl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.pvcl-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.pvcl-list .who{flex:1;min-width:0}.pvcl-list .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvcl-list .who small{color:var(--muted);font-size:12px}.pvcl-list .st{font-weight:800;color:var(--yellow);white-space:nowrap;font-size:13px;text-align:right}
+.pvcl-btn{background:none;border:none;padding:0;font:inherit;color:#FF9A3D;font-weight:800;text-decoration:underline;cursor:pointer;text-align:left}
 .kit-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .kit-row.on{border-color:var(--green);background:rgba(57,255,136,.07)}
 .kit-row input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#39FF88}
@@ -1678,6 +1684,17 @@ body.rp-lock{overflow:hidden}
     <button class="btn primary" id="kitGo">🖨️ Imprimir / Guardar PDF</button>
   </div>
 </div>
+<div class="overlay hidden" id="pvClOverlay" role="dialog" aria-modal="true" aria-labelledby="t-pvcl">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="t-pvcl">👥 Clientes del comercio</h2><button class="close" data-close="pvClOverlay" aria-label="Cerrar">✕</button></div>
+    <p class="sub" id="pvClFor" style="margin-top:0"></p>
+    <div class="pvcl-tools"><input id="pvClQ" type="search" placeholder="🔎 Buscar por nombre" autocomplete="off">
+      <select id="pvClSort" aria-label="Ordenar"><option value="nombre">A → Z</option><option value="nuevo">Más nuevos</option><option value="stickers">Más stickers</option></select></div>
+    <ul id="pvClList" class="pvcl-list"></ul>
+    <div class="row" style="margin-top:10px"><button class="mini gift" id="pvClPrint">🖨️ Imprimir lista</button><button class="mini" id="pvClCopy">📋 Copiar lista</button></div>
+    <p class="note" style="margin-top:8px">La lista impresa trae una casilla ☐ para tachar a cada chico cuando le entregás el premio en el comercio.</p>
+  </div>
+</div>
 <div class="overlay hidden" id="pvEditOverlay" role="dialog" aria-modal="true" aria-labelledby="t-pve">
   <div class="sheet">
     <div class="sheet-head"><h2 id="t-pve">Punto de venta</h2><button class="close" data-close="pvEditOverlay" aria-label="Cerrar">✕</button></div>
@@ -2137,7 +2154,7 @@ function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('
    Cada pantalla y ventana abierta crea una entrada en el historial del navegador.
    Así, la flecha "atrás" cierra la ventana abierta o vuelve a la pantalla anterior
    en lugar de salir del sitio. */
-const OVERLAYS = ['cartOverlay','pinOverlay','celebrate','flavorOverlay','cardOverlay','envOverlay','installOverlay','avatarOverlay','welcomeOverlay','welcomeSend','joinOverlay','packOverlay','gameOverlay','liveOverlay','regOverlay','comboOverlay','lineOverlay','pvOverlay','pvEditOverlay','pvQrOverlay','wsLandOverlay','reqOverlay','talOverlay','legalOverlay','pvLoadOverlay','kitOverlay'];
+const OVERLAYS = ['cartOverlay','pinOverlay','celebrate','flavorOverlay','cardOverlay','envOverlay','installOverlay','avatarOverlay','welcomeOverlay','welcomeSend','joinOverlay','packOverlay','gameOverlay','liveOverlay','regOverlay','comboOverlay','lineOverlay','pvOverlay','pvEditOverlay','pvQrOverlay','wsLandOverlay','reqOverlay','talOverlay','legalOverlay','pvLoadOverlay','kitOverlay','pvClOverlay'];
 const HOME_NAV = {screen:'shop', view:'home', ov:null};
 let navState = {...HOME_NAV};
 let adminUnlocked = false;
@@ -2688,6 +2705,7 @@ async function fetchCards(){
   if(!sb || !loggedIn) return;
   // Si falta alguna parte de la base (por ej. el álbum), igual se muestran los tripulantes
   const tries = [
+    'code,name,created_at,hide_rank,avatar,member_no,member,dup_of,pv_home,stickers(id,redeemed_at),vouchers(id,status),album_items(fig,traded_at)',
     'code,name,created_at,hide_rank,avatar,member_no,member,dup_of,stickers(id,redeemed_at),vouchers(id,status),album_items(fig,traded_at)',
     'code,name,created_at,hide_rank,avatar,member_no,member,stickers(id,redeemed_at),vouchers(id,status),album_items(fig,traded_at)',
     'code,name,created_at,hide_rank,avatar,member_no,member,stickers(id,redeemed_at),vouchers(id,status)',
@@ -2697,7 +2715,7 @@ async function fetchCards(){
   let data = null, error = null;
   for(let i = 0; i < tries.length; i++){
     ({data, error} = await sb.from('cards').select(tries[i]).order('created_at', {ascending:false}).limit(500));
-    if(!error){ if(i > 0) toast('⚠️ Falta actualizar la base: corré supabase-TODO-EN-UNO.sql'); break; }
+    if(!error){ if(i > 1) toast('⚠️ Falta actualizar la base: corré supabase-TODO-EN-UNO.sql'); break; }
     console.warn('Tarjetas (intento ' + (i + 1) + ')', error);
   }
   if(error){ if(!sessionTrouble(error)) toast('⚠️ No se pudieron traer las tarjetas: ' + (error.message || '').slice(0, 60)); return; }
@@ -2735,6 +2753,7 @@ function renderCloudCrew(){
       ${vs.length ? `<button class="mini gift" style="width:100%;margin-top:8px" data-cvused="${vs[0].id}">✅ Ya le di el gratis en persona</button>` : ''}
       <button class="mini" style="width:100%;margin-top:8px" data-chide="${c.code}" data-h="${c.hide_rank ? 1 : 0}">${c.hide_rank ? '🙈 Oculto en la carrera · Mostrar' : '👁️ Visible en la carrera · Ocultar'}</button>
       ${(() => { const d = dupTarget(c); return d ? `<div class="inv-box" style="margin-top:8px;border-color:var(--yellow)"><b style="color:var(--yellow)">⚠️ Posible repetida</b><p class="note" style="margin:4px 0 8px">Hay otra tarjeta de "${esc(d.name)}" creada antes. Si es la misma persona, unilas: los stickers, figuritas y pedidos pasan a la más vieja.</p><button class="mini gift" style="width:100%" data-cmerge="${c.code}" data-into="${d.code}">🔗 Unir con la tarjeta más vieja</button></div>` : ''; })()}
+      ${c.pv_home ? (() => { let k = null; try{ k = resellers.find(x => x.code === c.pv_home); }catch(e){} return `<p class="note" style="color:#FF9A3D;font-weight:800">🏪 Cliente de ${esc(k ? k.name : 'un comercio')}</p>`; })() : ''}
       <p class="note">📒 Álbum: ${new Set((c.album_items || []).filter(x => !x.traded_at).map(x => x.fig)).size}/24 figuritas</p>
       <p class="note">${c.member_no ? `<span class="memberno">SOCIO Nº ${memberNo(c.member_no)}</span> · ` : ''}Código ${esc(c.code)}${used ? ` · ${used} canje${used===1?'':'s'}` : ''}</p>
     </li>`;
@@ -3721,6 +3740,56 @@ $('kitGo').addEventListener('click', () => {
   setTimeout(() => printSheet(`<style>@page{size:A4;margin:5mm}</style><div class="ms-head">${esc(brand())} · Kit de ${esc(r.name)} — imprimir en tamaño real (100%), A4</div>` + parts.join('')), 450);
 });
 
+/* --- Lista de clientes de cada comercio (para saber cómo se llaman y entregar premios) --- */
+let pvClR = null, pvClRows = [];
+async function openPvClients(code){
+  const r = resellers.find(x => x.code === code); if(!r || !sb) return;
+  pvClR = r; pvClRows = []; $('pvClQ').value = '';
+  $('pvClFor').textContent = `🏪 ${r.name}`; $('pvClList').innerHTML = '<li class="empty" style="border:none;background:none">Cargando clientes… 🛸</li>';
+  open('pvClOverlay');
+  const tries = ['code,name,created_at,avatar,member,member_no,source,claimed_at,stickers(id,redeemed_at),vouchers(id,status)',
+                 'code,name,created_at,avatar,member,member_no,source,stickers(id,redeemed_at),vouchers(id,status)',
+                 'code,name,created_at,stickers(id,redeemed_at)'];
+  let data = null, error = null;
+  for(const sel of tries){ ({data, error} = await sb.from('cards').select(sel).eq('pv_home', code).limit(1000)); if(!error) break; }
+  if(pvClR !== r) return;
+  if(error){ $('pvClList').innerHTML = `<li class="empty" style="border:none;background:none">${sessionTrouble(error) ? 'Problema con la sesión: volvé a entrar.' : 'No se pudo traer la lista: ' + esc((error.message || '').slice(0, 80))}</li>`; return; }
+  pvClRows = (data || []).map(c => ({...c, act:(c.stickers || []).filter(x => !x.redeemed_at).length, tot:(c.stickers || []).length, vales:(c.vouchers || []).filter(v => v.status === 'disponible').length}));
+  pvClRender();
+}
+function pvClSorted(){
+  const q = normName($('pvClQ').value), how = $('pvClSort').value;
+  return pvClRows.filter(c => !q || normName(c.name).includes(q)).sort((a, b) =>
+    how === 'nuevo' ? (b.created_at || '').localeCompare(a.created_at || '') :
+    how === 'stickers' ? (b.tot - a.tot) || a.name.localeCompare(b.name, 'es') : a.name.localeCompare(b.name, 'es'));
+}
+const pvClHow = c => c.source === 'kiosco' ? (c.claimed_at ? '✍️ Anotado a mano · ya entró a la web' : '✍️ Anotado a mano') : '📱 Se sumó con el QR';
+const pvClDate = d => d ? new Date(d).toLocaleDateString('es-AR', {day:'numeric', month:'short'}) : '';
+function pvClRender(){
+  const list = pvClSorted();
+  $('pvClFor').textContent = `🏪 ${pvClR.name} · ${pvClRows.length} cliente${pvClRows.length === 1 ? '' : 's'}`;
+  $('pvClList').innerHTML = list.length ? list.map(c => `<li>${avHTML(c.avatar, 'sm') || '<span class="av sm" aria-hidden="true">👽</span>'}
+      <div class="who"><b>${esc(c.name)}${c.member ? ' <span class="badge-soc si">🪪 SOCIO</span>' : ''}</b><small>${pvClHow(c)} · ${pvClDate(c.created_at)}${c.member_no ? ` · Nº ${memberNo(c.member_no)}` : ''}</small></div>
+      <div class="st">⭐ ${c.act}${c.tot > c.act ? ` <small style="color:var(--muted)">(${c.tot} en total)</small>` : ''}${c.vales ? `<br><span style="color:var(--green)">🎟️ ${c.vales} vale${c.vales === 1 ? '' : 's'}</span>` : ''}</div></li>`).join('')
+    : `<li class="empty" style="border:none;background:none">${pvClRows.length ? 'Nadie con ese nombre.' : 'Todavía no se sumó nadie con el QR de este comercio. Cuando un chico escanea el QR del mostrador o del cartón (o lo anotás a mano), aparece acá con su nombre.'}</li>`;
+}
+$('pvClQ').addEventListener('input', pvClRender);
+$('pvClSort').addEventListener('change', pvClRender);
+$('pvClCopy').addEventListener('click', async () => {
+  if(!pvClR) return; const list = pvClSorted();
+  const txt = `👥 Clientes de ${pvClR.name} (${list.length})\n` + list.map((c, i) => `${i + 1}. ${c.name} · ⭐ ${c.act}${c.vales ? ` · 🎟️ ${c.vales}` : ''}`).join('\n');
+  try{ await navigator.clipboard.writeText(txt); toast('📋 Lista copiada: pegala en WhatsApp'); }catch(e){ prompt('Copiá la lista:', txt); }
+});
+$('pvClPrint').addEventListener('click', () => {
+  if(!pvClR) return; const list = pvClSorted(), hoy = new Date().toLocaleDateString('es-AR');
+  const rows = list.map((c, i) => `<tr><td style="width:8mm;text-align:center;font-size:16pt">☐</td><td style="width:8mm;color:#666">${i + 1}</td><td><b>${esc(c.name)}</b>${c.member ? ' · socio' : ''}<br><span style="font-size:8pt;color:#666">${pvClHow(c).replace(/^[^ ]+ /, '')} · desde el ${pvClDate(c.created_at)}</span></td><td style="text-align:center">${c.act}</td><td style="text-align:center">${c.vales || ''}</td><td style="width:45mm"></td></tr>`).join('');
+  close('pvClOverlay');
+  setTimeout(() => printSheet(`<style>@page{size:A4;margin:12mm}.pcl{width:100%;border-collapse:collapse;font:10pt Nunito,Arial,sans-serif;color:#111}.pcl th{background:#0b0726;color:#fff;padding:5px;font-size:9pt;text-align:left}.pcl td{border-bottom:1px solid #ccc;padding:6px 5px;vertical-align:middle}.pcl tr{break-inside:avoid}</style>
+    <div style="font:900 16pt Fredoka,Arial,sans-serif;color:#0b0726;margin-bottom:2mm">👥 Clientes de ${esc(pvClR.name)}</div>
+    <div style="font:10pt Arial,sans-serif;color:#555;margin-bottom:5mm">${esc(brand())} · ${list.length} cliente${list.length === 1 ? '' : 's'} · lista del ${hoy}</div>
+    <table class="pcl"><thead><tr><th>✓</th><th>#</th><th>Nombre</th><th>⭐ Stickers</th><th>🎟️ Vales</th><th>Premio / firma</th></tr></thead><tbody>${rows || '<tr><td colspan="6">Sin clientes todavía.</td></tr>'}</tbody></table>`), 400);
+});
+
 /* --- Invitar al club a los chicos que anotaron un WhatsApp en el cartón --- */
 const INVK = 'area51-invites';
 function waNumber(t){   // número argentino → formato internacional de WhatsApp (549 + característica + número)
@@ -3963,7 +4032,7 @@ function renderResellers(){
     const lvl = wsLevel(ws, r.total_units), pend = (r.reseller_redemptions || []).filter(x => x.status === 'pendiente');
     return `<li style="${r.active ? '' : 'opacity:.6'}"><div class="top"><span class="name">🏪 ${esc(r.name)}${r.active ? '' : ' <span class="badge-soc no">⏸️ EN PAUSA</span>'}</span></div>
       <p class="note" style="margin:4px 0">${esc(lvl.e || '')} ${esc(lvl.n)} · ⭐ ${r.points} puntos · ${r.total_units} marcianitos comprados${r.address ? ` · 📍 ${esc(r.address)}` : ''}</p>
-      ${r.cards ? `<p class="note" style="margin:0 0 4px;color:#FF9A3D;font-weight:800">👥 ${(r.cards[0] && r.cards[0].count) || 0} clientes anotados con su QR · 🛵 ${r.ref_units || 0} marcianitos pedidos por la web</p>` : ''}
+      ${r.cards ? `<p class="note" style="margin:0 0 4px;color:#FF9A3D;font-weight:800"><button class="pvcl-btn" data-pvcl="${esc(r.code)}">👥 ${(r.cards[0] && r.cards[0].count) || 0} clientes · ver nombres</button> · 🛵 ${r.ref_units || 0} marcianitos pedidos por la web</p>` : ''}
       ${pend.map(x => `<div class="pv-rw"><div>🎁 ${esc(x.reward)}</div><button class="mini gift" data-pvdeliv="${x.id}">✅ Entregado</button></div>`).join('')}
       ${r.cards_pending ? `<div class="pv-rw"><div>🎫 ${r.cards_pending} ${r.cards_pending === 1 ? 'cartón' : 'cartones'} canjeado${r.cards_pending === 1 ? '' : 's'}: reponé ${r.cards_pending} marcianito${r.cards_pending === 1 ? '' : 's'} (retirá los cartones)</div><button class="mini gift" data-pvcards="${esc(r.code)}">✅ Repuestos</button></div>` : ''}
       <div class="row">
@@ -3971,6 +4040,7 @@ function renderResellers(){
         <button class="mini gift" data-pvann="${esc(r.code)}">📣 Anunciar en el canal</button>
         <button class="mini" data-pvqr="${esc(r.code)}">🔳 QR</button>
         <button class="mini" data-pvedit="${esc(r.code)}">✏️ Editar</button>
+        <button class="mini" data-pvcl="${esc(r.code)}">👥 Clientes</button>
         <button class="mini gift" data-pvkit="${esc(r.code)}">🧰 Kit del comercio</button>
         <button class="mini" data-pvround="${esc(r.code)}">⭕ Cartel 20 cm</button>
         <button class="mini" data-pvpass="${esc(r.code)}">📕 Pasaportes</button>
@@ -4090,6 +4160,7 @@ $('pvList').addEventListener('click', async e => {
   const t = e.target.closest('button'); if(!t) return;
   { const pc = t.dataset.pvkit || t.dataset.pvround || t.dataset.pvpass || t.dataset.pvprint; const rr = pc && resellers.find(x => x.code === pc); if(rr && !rr.pub_code) toast('⚠️ Este comercio todavía no tiene QR propio: va a salir el QR general del club'); }
   if(t.dataset.pvedit) return openPvEdit(t.dataset.pvedit);
+  if(t.dataset.pvcl){ openPvClients(t.dataset.pvcl); return; }
   if(t.dataset.pvann){ const r = resellers.find(x => x.code === t.dataset.pvann); if(r) pvAnnounce(r, false); return; }
   if(t.dataset.pvsend){
     const r = resellers.find(x => x.code === t.dataset.pvsend);
