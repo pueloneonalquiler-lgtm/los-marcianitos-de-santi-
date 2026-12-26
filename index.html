@@ -981,6 +981,12 @@ body.rp-lock{overflow:hidden}
     <a class="mini" id="waChBtn" href="#" target="_blank" rel="noopener" style="text-decoration:none;color:#fff;background:#25D366;border-color:#25D366">Unirme</a>
   </div>
   <p class="note hidden" id="waChAlt" style="text-align:center;margin:8px 0 0"><a id="waChAltLink" href="#" target="_blank" rel="noopener">¿No te abre el canal? Recibí las novedades por mensaje</a></p>
+  <div class="install hidden" id="installBanner" style="margin-top:14px;max-width:none">
+      <img src="icons/icon-192.png" alt="">
+      <div class="it"><b>📲 Descargá la app</b><span>Tené la nave en tu celular, a un toque</span></div>
+      <button class="ib" id="installBtn">Descargar app</button>
+      <button class="ix hidden" id="installClose" aria-label="Ahora no">✕</button>
+  </div>
   <section class="news hidden" id="news" aria-labelledby="t-news">
     <div class="race-head"><h2 id="t-news">📰 Novedades del club</h2></div>
     <div class="news-list" id="newsList"></div>
@@ -1091,12 +1097,6 @@ body.rp-lock{overflow:hidden}
 
 
 
-  <div class="install hidden" id="installBanner" style="margin-top:34px">
-      <img src="icons/icon-192.png" alt="">
-      <div class="it"><b>Tené la nave en tu celular</b><span>Pedís y ves tus stickers con un toque</span></div>
-      <button class="ib" id="installBtn">Instalar</button>
-      <button class="ix" id="installClose" aria-label="Ahora no">✕</button>
-  </div>
 
   <div class="foot">
     <div class="socials hidden" id="footSocials"></div>
@@ -8811,7 +8811,7 @@ const isStandalone = () => window.matchMedia('(display-mode: standalone)').match
 const isAndroid = /android/i.test(navigator.userAgent);
 function installDismissed(){ try{ return Date.now() - Number(localStorage.getItem(IKEY) || 0) < 7*24*3600*1000; }catch(e){ return false; } }
 function renderInstallBanner(){
-  $('installBanner').classList.toggle('hidden', isStandalone() || installDismissed());
+  $('installBanner').classList.toggle('hidden', isStandalone());
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstallBanner(); });
 window.addEventListener('appinstalled', () => { installEvt = null; renderInstallBanner(); close('installOverlay'); toast('🛸 ¡Nave instalada! Buscala en tu pantalla de inicio'); });
