@@ -684,6 +684,42 @@ body.rp-lock{overflow:hidden}
 /* ---------- Gran Premio en Vivo ---------- */
 .live-banner{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:22px;padding:16px;border-radius:22px;border:2px solid #FF3B5C;
   background:linear-gradient(135deg,rgba(255,59,92,.25),rgba(255,79,216,.2));color:#fff;font-family:var(--display);font-size:19px;font-weight:700;animation:throb 1.2s ease-in-out infinite}
+.qnav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.qnav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:#fff;font-weight:800;font-size:12.5px;cursor:pointer}
+.qnav button .qe{font-size:24px;line-height:1.1}.qnav button.hidden{display:none}
+.qnav button:active{transform:scale(.96)}
+.news{margin-top:26px}.news h2{margin-bottom:8px}
+.news-list{display:flex;flex-direction:column;gap:10px}
+.news-item{border:1.5px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
+.news-item img{display:block;width:100%;max-height:260px;object-fit:cover;cursor:zoom-in}.news-item img.big{max-height:none;object-fit:contain;background:#000}
+.news-item .ni-b{padding:10px 12px}.news-item .ni-b b{display:block;font-size:15px}.news-item .ni-b p{margin:4px 0 0;font-size:14px;white-space:pre-line;color:var(--text)}
+.news-item .ni-d{font-size:11.5px;color:var(--muted);margin-top:6px}
+.news-item.win{border-color:#FFD23F;background:linear-gradient(135deg,rgba(255,210,63,.16),rgba(57,255,136,.08))}
+.news-item.pin{border-color:#7CF7FF}
+.nm-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}.nm-strip::-webkit-scrollbar{display:none}
+.nm{flex:0 0 auto;width:78px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:11.5px;font-weight:800;line-height:1.25}
+.nm .av{margin:0 0 4px;flex:0 0 auto}.nm small{display:block;max-width:78px;color:var(--muted);font-weight:700;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm.new .av{box-shadow:0 0 0 3px #39FF88}
+.flav-wrap{margin-top:30px;border:1.5px solid var(--line);border-radius:22px;background:var(--surface);padding:4px 12px}
+.flav-tog{display:flex;align-items:center;gap:10px;width:100%;padding:12px 2px;background:none;border:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.flav-tog .ft{flex:1}.flav-tog b{display:block;font-family:var(--display);font-size:20px}.flav-tog small{color:var(--muted);font-weight:700}
+.flav-tog .arw{font-size:22px;transition:transform .25s}.flav-wrap.open .flav-tog .arw{transform:rotate(180deg)}
+.flav-body{display:none;padding-bottom:10px}.flav-wrap.open .flav-body{display:block}
+.flav-body section:first-child{margin-top:6px}
+.joined{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);z-index:60;width:min(92vw,420px);display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;border:2px solid #39FF88;background:rgba(11,7,38,.96);box-shadow:0 0 26px rgba(57,255,136,.45);color:#fff;transition:transform .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
+.joined.show{transform:translate(-50%,0)}
+.joined .jt{flex:1;min-width:0}.joined .jk{font-family:'Special Elite','Courier New',monospace;color:#39FF88;font-size:11.5px;letter-spacing:.5px}
+.joined b{display:block;font-size:16px}.joined small{color:#b9b0e8;font-weight:700}
+.win-banner{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px 14px;border-radius:20px;border:2px solid #FFD23F;background:linear-gradient(135deg,rgba(255,210,63,.22),rgba(57,255,136,.14));color:#fff;font-weight:800;font-size:14px;text-align:left;cursor:pointer}
+.win-banner .wb-t{flex:1;min-width:0}.win-banner small{display:block;color:#ffe9a3;font-weight:700}
+.win-card{position:relative;max-width:380px;width:92%;margin:auto;padding:26px 20px 20px;border-radius:26px;background:radial-gradient(circle at 50% 0,#2a2160,#0b0726 70%);border:2px solid #FFD23F;box-shadow:0 0 40px rgba(255,210,63,.35);text-align:center;color:#fff}
+.win-card .wc-tag{font-family:'Special Elite','Courier New',monospace;color:#39FF88;font-size:13px;letter-spacing:1px;min-height:38px;white-space:pre-line}
+.win-card .wc-av{width:96px;height:96px;margin:10px auto 6px;border-radius:50%;display:grid;place-items:center;font-size:54px;border:4px solid #FFD23F;box-shadow:0 0 24px rgba(255,210,63,.6);animation:throb 1.4s ease-in-out infinite}
+.win-card .wc-crown{font-size:40px;margin-bottom:-18px;position:relative;z-index:1}
+.win-card .wc-name{font-family:var(--display);font-size:28px;color:#FFD23F;margin:4px 0}
+.win-card .wc-pv{font-size:15px;line-height:1.5}.win-card .wc-pv b{color:#7CF7FF}
+.win-card .wc-prize{margin:12px 0;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);font-weight:800}
+.win-card .wc-me{margin:10px 0;padding:10px;border-radius:14px;background:rgba(57,255,136,.15);border:1px solid #39FF88;font-weight:800}
 .live-dot{width:12px;height:12px;border-radius:50%;background:#FF3B5C;box-shadow:0 0 12px #FF3B5C;animation:blink 1s infinite}
 .live-sheet{max-height:96%}
 .live-top{text-align:center;font-weight:800;color:var(--muted);margin:-6px 0 10px;font-size:14px;letter-spacing:1px}
@@ -917,7 +953,16 @@ body.rp-lock{overflow:hidden}
   <div class="off-bar hidden" id="offBar" role="status">📡 <b>Estás sin conexión.</b> Podés ver la tienda y jugar en el Arcade. Para pedir y cobrar premios necesitás internet: los premios que ganes se cobran solos cuando vuelva.</div>
     <div class="socials hidden" id="heroSocials"></div>
   </header>
+  <button class="win-banner hidden" id="winBanner"><span style="font-size:28px">🏆</span><span class="wb-t" id="winBannerTxt"></span><span>›</span></button>
   <button class="live-banner hidden" id="liveBanner"><span class="live-dot"></span>¡Carrera en vivo! Entrá ya 🏁</button>
+  <nav class="qnav" id="qnav" aria-label="Ir a">
+    <button data-go="arcade"><span class="qe">🕹️</span>Juegos</button>
+    <button data-go="races"><span class="qe">🏁</span>Carreras</button>
+    <button data-go="news"><span class="qe">📰</span>Novedades</button>
+    <button data-go="album"><span class="qe">📒</span>Álbum</button>
+    <button data-go="posSec"><span class="qe">📍</span>Dónde comprar</button>
+    <button data-go="flavWrap"><span class="qe">🍦</span>Sabores</button>
+  </nav>
 
 
   <div class="pos-card hidden" id="myKiosk" style="margin-top:22px;border-color:#FF9A3D"></div>
@@ -927,24 +972,18 @@ body.rp-lock{overflow:hidden}
     <a class="mini" id="waChBtn" href="#" target="_blank" rel="noopener" style="text-decoration:none;color:#fff;background:#25D366;border-color:#25D366">Unirme</a>
   </div>
   <p class="note hidden" id="waChAlt" style="text-align:center;margin:8px 0 0"><a id="waChAltLink" href="#" target="_blank" rel="noopener">¿No te abre el canal? Recibí las novedades por mensaje</a></p>
-  <section aria-labelledby="t-combos">
-    <h2 id="t-combos">Combos espaciales</h2>
-    <p class="sub">Elegí los sabores que quieras: el mejor combo se aplica solo.</p>
-    <div class="combos" id="combos"></div>
+  <section class="news hidden" id="news" aria-labelledby="t-news">
+    <div class="race-head"><h2 id="t-news">📰 Novedades del club</h2></div>
+    <div class="news-list" id="newsList"></div>
+    <button class="race-more hidden" id="newsMore" aria-expanded="false">Ver más novedades ▾</button>
+    <div id="nmBox" class="hidden" style="margin-top:14px">
+      <h3 style="margin:0 0 6px;font-size:16px">👋 Nuevos tripulantes</h3>
+      <div class="nm-strip" id="nmStrip"></div>
+    </div>
   </section>
 
-  <section aria-labelledby="t-sabores">
-    <h2 id="t-sabores">Sabores galácticos</h2>
-    <p class="sub">Tocá + para sumar a tu Bodega de Carga.</p>
-    <div class="grid" id="grid"></div>
-  </section>
-  <div id="lines"></div>
-  <section class="pos-sec hidden" id="posSec" aria-labelledby="t-pos">
-    <h2 id="t-pos">📍 Puntos de venta</h2>
-    <p class="sub">También encontrás nuestros marcianitos en estos comercios:</p>
-    <div id="posList"></div>
-  </section>
 
+  <div id="races">
   <section class="comp hidden" id="comp" aria-labelledby="t-comp">
     <div class="race-head"><h2 id="t-comp">⭐ Competencia de Stickers</h2></div>
     <div class="prize-row">
@@ -989,6 +1028,15 @@ body.rp-lock{overflow:hidden}
     <div class="err" id="invErr" role="alert"></div>
   </section>
   </div>
+  </div>
+
+  <section class="arcade hidden" id="arcade" aria-labelledby="t-arcade">
+    <div class="race-head"><h2 id="t-arcade">🕹️ Arcade Galáctico</h2><span class="race-goal" id="arcChip">Esta semana</span></div>
+    <div class="arc-game"><span class="ge" id="arcEmoji" aria-hidden="true">🌀</span><div><b id="arcName">Laberinto Galáctico</b><span id="arcHow"></span></div></div>
+    <div class="race-me" id="arcStatus"></div>
+    <div class="arc-gal hidden" id="arcGal"></div>
+    <button class="btn primary" id="arcPlay">▶️ Jugar</button>
+  </section>
 
   <section class="albsec hidden" id="album" aria-labelledby="t-album">
     <div class="race-head"><h2 id="t-album">📒 Álbum Galáctico</h2><span class="race-goal" id="albumCount">0/24</span></div>
@@ -1008,13 +1056,31 @@ body.rp-lock{overflow:hidden}
     <div class="alb-dups" id="albDups"></div>
   </section>
 
-  <section class="arcade hidden" id="arcade" aria-labelledby="t-arcade">
-    <div class="race-head"><h2 id="t-arcade">🕹️ Arcade Galáctico</h2><span class="race-goal" id="arcChip">Esta semana</span></div>
-    <div class="arc-game"><span class="ge" id="arcEmoji" aria-hidden="true">🌀</span><div><b id="arcName">Laberinto Galáctico</b><span id="arcHow"></span></div></div>
-    <div class="race-me" id="arcStatus"></div>
-    <div class="arc-gal hidden" id="arcGal"></div>
-    <button class="btn primary" id="arcPlay">▶️ Jugar</button>
+  <section class="pos-sec hidden" id="posSec" aria-labelledby="t-pos">
+    <h2 id="t-pos">📍 Puntos de venta</h2>
+    <p class="sub">También encontrás nuestros marcianitos en estos comercios:</p>
+    <div id="posList"></div>
   </section>
+
+  <div class="flav-wrap" id="flavWrap">
+    <button class="flav-tog" id="flavTog" aria-expanded="false" aria-controls="flavBody"><span style="font-size:30px">🍦</span><span class="ft"><b>Sabores y pedidos por la web</b><small>Tocá para ver los sabores, combos y precios</small></span><span class="arw">⌄</span></button>
+    <div class="flav-body" id="flavBody">
+  <section aria-labelledby="t-combos">
+    <h2 id="t-combos">Combos espaciales</h2>
+    <p class="sub">Elegí los sabores que quieras: el mejor combo se aplica solo.</p>
+    <div class="combos" id="combos"></div>
+  </section>
+
+  <section aria-labelledby="t-sabores">
+    <h2 id="t-sabores">Sabores galácticos</h2>
+    <p class="sub">Tocá + para sumar a tu Bodega de Carga.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+  <div id="lines"></div>
+    </div>
+  </div>
+
+
 
   <div class="install hidden" id="installBanner" style="margin-top:34px">
       <img src="icons/icon-192.png" alt="">
@@ -1031,6 +1097,7 @@ body.rp-lock{overflow:hidden}
   </div>
 </main>
 
+<div class="joined" id="joined" role="status" aria-live="polite"><div class="av" id="jAv">👽</div><div class="jt"><div class="jk">▮ SE SUMÓ UN NUEVO INTEGRANTE AL CLUB</div><b id="jName"></b><small id="jPv"></small></div></div>
 <div class="dock" id="fab">
   <button class="ship" id="dockShip" aria-label="Ver los marcianitos a bordo">
     <div class="beam"></div><div class="flame"></div><div class="dome" id="dome"></div><div class="hull"></div>
@@ -1482,6 +1549,35 @@ body.rp-lock{overflow:hidden}
       <p class="note" id="cpNote"></p>
       <label for="sCompEnd">Termina el (opcional)</label>
       <input id="sCompEnd" type="date">
+      <div class="winadm" style="margin-top:16px;padding:14px;border:2px dashed #FFD23F;border-radius:18px">
+        <h3 style="margin:0 0 6px">📣 Anunciar al ganador en la web</h3>
+        <p class="note" style="margin-top:0">Cuando los chicos abren la web les aparece un cartel: "Terminó el sorteo de… El ganador fue… que compraba sus marcianitos en…". Sale una sola vez a cada uno y queda un botón 🏆 en el inicio hasta la fecha que elijas.</p>
+        <p class="note" id="winAdmState" style="font-weight:800;color:#FFD23F"></p>
+        <label for="winTitle">¿Qué terminó?</label>
+        <input id="winTitle" type="text" maxlength="60" placeholder="Ej: el sorteo de Navidad / la Competencia de diciembre">
+        <label for="winWho">Ganador</label>
+        <select id="winWho"><option value="">— Elegí al tripulante —</option></select>
+        <label for="winPvTxt">Compraba sus marcianitos en</label>
+        <input id="winPvTxt" type="text" maxlength="60" placeholder="Se completa solo con su comercio">
+        <label for="winPrizeTxt">Premio</label>
+        <input id="winPrizeTxt" type="text" maxlength="80" placeholder="Ej: ¡Un Pack Cohete Apolo!">
+        <label for="winUntil">Mostrar hasta</label>
+        <input id="winUntil" type="date">
+        <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="mini gift" id="winPublish">📣 Publicar ganador</button><button class="mini" id="winPreview">👀 Ver cómo queda</button><button class="mini" id="winRemove">🗑️ Quitar anuncio</button></div>
+      </div>
+      <div class="newsadm" style="margin-top:16px;padding:14px;border:2px dashed #7CF7FF;border-radius:18px">
+        <h3 style="margin:0 0 6px">📰 Novedades del club</h3>
+        <p class="note" style="margin-top:0">Lo que publiques acá aparece en "Novedades" en la página principal, para todos los que entran a la web. Los nuevos tripulantes y el ganador publicado aparecen solos.</p>
+        <label for="nwTitle">Título</label>
+        <input id="nwTitle" type="text" maxlength="70" placeholder="Ej: ¡Llegó el sabor Frutilla Lunar!">
+        <label for="nwText">Texto (opcional)</label>
+        <textarea id="nwText" rows="3" maxlength="400" placeholder="Contá la novedad…"></textarea>
+        <label>Imagen (opcional)</label>
+        <div class="prize-admin"><div class="pa-prev" id="nwPrev">📰</div><div class="pa-btns"><label class="mini filebtn" for="nwFile">📷 Elegir imagen</label><input type="file" id="nwFile" accept="image/*" hidden><button class="mini hidden" id="nwImgDel">🗑️ Sacar imagen</button></div></div>
+        <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="nwPin" style="width:auto"> 📌 Fijar arriba de todo</label>
+        <button class="mini gift" id="nwPublish" style="margin-top:10px">📰 Publicar novedad</button>
+        <div id="nwList" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
       <p class="note" id="compStartNote"></p>
       <button class="btn ghost" id="compReset" style="margin-top:10px">⭐ Empezar una competencia nueva</button>
     </div>
@@ -1945,6 +2041,18 @@ body.rp-lock{overflow:hidden}
 </div>
 
 <!-- Bienvenida al club (cliente) -->
+<div class="overlay center hidden" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="t-win">
+  <div class="win-card">
+    <div class="wc-tag" id="winTag"></div>
+    <div class="wc-crown">👑</div>
+    <div class="wc-av" id="winAv">👽</div>
+    <h2 id="t-win" class="wc-name"></h2>
+    <p class="wc-pv" id="winPv"></p>
+    <div class="wc-prize hidden" id="winPrize"></div>
+    <div class="wc-me hidden" id="winMe"></div>
+    <button class="btn primary" id="winOk" style="width:100%;margin-top:8px">🚀 ¡Genial!</button>
+  </div>
+</div>
 <div class="overlay center hidden" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="t-welcome">
   <div class="env-stage">
     <h2 id="t-welcome" class="hidden">Bienvenida al club</h2>
@@ -2117,7 +2225,7 @@ async function pullConfig(){
   if(error || !data || !data.data || !Object.keys(data.data).length) return;
   const d = data.data;
   state.config = {...state.config, ...d, available:{...state.config.available, ...(d.available||{})}};
-  syncFlavors(); saveLocal(); refreshShop(); fetchRace(); fetchComp(); renderLiveBanner();
+  syncFlavors(); saveLocal(); refreshShop(); fetchRace(); fetchComp(); renderLiveBanner(); try{ maybeShowWin(); renderNews(); nwRenderAdmin(); if(!fetchNewMembers.done){ fetchNewMembers.done = true; fetchNewMembers(); } }catch(e){}
 }
 async function pullPrivate(){
   const {data, error} = await sb.from('santi_data').select('data').eq('id',1).single();
@@ -2154,7 +2262,7 @@ function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('
    Cada pantalla y ventana abierta crea una entrada en el historial del navegador.
    Así, la flecha "atrás" cierra la ventana abierta o vuelve a la pantalla anterior
    en lugar de salir del sitio. */
-const OVERLAYS = ['cartOverlay','pinOverlay','celebrate','flavorOverlay','cardOverlay','envOverlay','installOverlay','avatarOverlay','welcomeOverlay','welcomeSend','joinOverlay','packOverlay','gameOverlay','liveOverlay','regOverlay','comboOverlay','lineOverlay','pvOverlay','pvEditOverlay','pvQrOverlay','wsLandOverlay','reqOverlay','talOverlay','legalOverlay','pvLoadOverlay','kitOverlay','pvClOverlay'];
+const OVERLAYS = ['cartOverlay','pinOverlay','celebrate','flavorOverlay','cardOverlay','envOverlay','installOverlay','avatarOverlay','welcomeOverlay','welcomeSend','joinOverlay','packOverlay','gameOverlay','liveOverlay','regOverlay','comboOverlay','lineOverlay','pvOverlay','pvEditOverlay','pvQrOverlay','wsLandOverlay','reqOverlay','talOverlay','legalOverlay','pvLoadOverlay','kitOverlay','pvClOverlay','winOverlay'];
 const HOME_NAV = {screen:'shop', view:'home', ov:null};
 let navState = {...HOME_NAV};
 let adminUnlocked = false;
@@ -2406,7 +2514,7 @@ function buildMessage(s){
 }
 function renderCart(bump){
   const s = cartSummary(), fab = $('fab');
-  fab.classList.toggle('hidden', $('shop').classList.contains('hidden'));
+  fab.classList.toggle('hidden', $('shop').classList.contains('hidden') || (!s.count && !flavIsOpen()));
   fab.classList.toggle('ready', s.count > 0);
   const wd = s.mainCount === s.count ? 'marcianito' : 'helado';
   $('dockT1').textContent = s.count ? `${s.count} ${wd}${s.count===1?'':'s'} a bordo` : 'Tu nave espera tripulantes';
@@ -2731,6 +2839,7 @@ function dupTarget(c){
   return all[0].code === c.code ? null : all[0];
 }
 function renderCloudCrew(){
+  try{ winAdmFill(); }catch(e){}
   $('crewList').innerHTML = cards.length ? cards.map(c => {
     const act = (c.stickers || []).filter(x => !x.redeemed_at).sort((a,b) => a.id - b.id);
     const vs = (c.vouchers || []).filter(v => v.status === 'disponible');
@@ -3738,6 +3847,179 @@ $('kitGo').addEventListener('click', () => {
   if(!on('pasaportes')){ const L = parts.length - 1, i = parts[L].lastIndexOf(BR); if(i >= 0) parts[L] = parts[L].slice(0, i) + parts[L].slice(i + BR.length); }   // sin hoja en blanco al final
   close('kitOverlay');
   setTimeout(() => printSheet(`<style>@page{size:A4;margin:5mm}</style><div class="ms-head">${esc(brand())} · Kit de ${esc(r.name)} — imprimir en tamaño real (100%), A4</div>` + parts.join('')), 450);
+});
+
+/* --- Página principal: accesos rápidos, sabores plegables y Novedades --- */
+function flavIsOpen(){ const w = document.getElementById('flavWrap'); return !!(w && w.classList.contains('open')); }
+function flavOpen(on, keep){
+  const w = $('flavWrap'); if(!w) return; w.classList.toggle('open', on); $('flavTog').setAttribute('aria-expanded', on ? 'true' : 'false');
+  if(!keep) try{ localStorage.setItem('area51-flavopen', on ? '1' : '0'); }catch(e){}
+  try{ renderCart(); }catch(e){}
+}
+$('flavTog').addEventListener('click', () => { const on = !flavIsOpen(); flavOpen(on); if(on) setTimeout(() => $('flavWrap').scrollIntoView({behavior:'smooth', block:'start'}), 60); });
+try{ if(localStorage.getItem('area51-flavopen') === '1') flavOpen(true, true); }catch(e){}
+$('qnav').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if(!b) return; const id = b.dataset.go;
+  if(id === 'flavWrap') flavOpen(true);
+  let el = $(id); if(id === 'races'){ el = [$('comp'), $('race'), $('clubLock')].find(x => x && !x.classList.contains('hidden')) || el; }
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+});
+function qnavSync(){
+  const vis = id => { if(id === 'races') return ['comp', 'race', 'clubLock'].some(x => $(x) && !$(x).classList.contains('hidden')); const el = $(id); return !!el && !el.classList.contains('hidden'); };
+  document.querySelectorAll('#qnav [data-go]').forEach(b => b.classList.toggle('hidden', !vis(b.dataset.go)));
+}
+try{ const mo = new MutationObserver(qnavSync); ['news', 'arcade', 'comp', 'race', 'clubLock', 'album', 'posSec'].forEach(id => $(id) && mo.observe($(id), {attributes:true, attributeFilter:['class']})); }catch(e){}
+setTimeout(qnavSync, 0);
+
+let newMembers = [], newsAll = false;
+const newsDate = d => { try{ return new Date(d).toLocaleDateString('es-AR', {day:'numeric', month:'long'}); }catch(e){ return ''; } };
+async function fetchNewMembers(){
+  if(!sb) return;
+  const {data, error} = await sb.rpc('club_new_members', {p_days:30, p_limit:20});
+  if(error || !Array.isArray(data)){ newMembers = []; renderNews(); return; }
+  newMembers = data; renderNews(); showJoined();
+}
+function renderNews(){
+  const c = state.config, w = winActive(), posts = (Array.isArray(c.news) ? c.news : []).slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.at || '').localeCompare(a.at || ''));
+  const items = [];
+  if(w) items.push(`<div class="news-item win" role="button" tabindex="0" data-newswin="1"><div class="ni-b"><b>🏆 Terminó ${esc(w.title || 'el sorteo')}: ¡ganó ${esc(w.name)}!</b><p>Compraba sus marcianitos en 🏪 ${esc(w.pv || 'un comercio de la Comarca')}.${w.prize ? `\n🎁 Premio: ${esc(w.prize)}` : ''}</p><div class="ni-d">${newsDate(w.at)} · tocá para ver</div></div></div>`);
+  posts.forEach(n => items.push(`<div class="news-item${n.pin ? ' pin' : ''}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" data-newsimg="1">` : ''}<div class="ni-b"><b>${n.pin ? '📌 ' : ''}${esc(n.t || '')}</b>${n.b ? `<p>${esc(n.b)}</p>` : ''}<div class="ni-d">${newsDate(n.at)}</div></div></div>`));
+  const shown = newsAll ? items : items.slice(0, 3);
+  $('newsList').innerHTML = shown.join('');
+  $('newsMore').classList.toggle('hidden', items.length <= 3);
+  $('newsMore').textContent = newsAll ? 'Ver menos ▴' : `Ver más novedades (${items.length - 3}) ▾`;
+  let last = 0; try{ last = Number(localStorage.getItem('area51-lastvisit-prev') || 0); }catch(e){}
+  $('nmBox').classList.toggle('hidden', !newMembers.length);
+  $('nmStrip').innerHTML = newMembers.map(m => `<div class="nm${new Date(m.joined).getTime() > last ? ' new' : ''}">${avHTML(m.avatar, 'sm') || '<span class="av sm">👽</span>'}${esc(m.alias || 'Tripulante')}<small>${m.pv ? '🏪 ' + esc(m.pv) : newsDate(m.joined)}</small></div>`).join('');
+  $('news').classList.toggle('hidden', !items.length && !newMembers.length);
+  try{ renderWinBanner(); }catch(e){}
+}
+$('newsMore').addEventListener('click', () => { newsAll = !newsAll; renderNews(); });
+$('newsList').addEventListener('click', e => {
+  if(e.target.closest('[data-newswin]')) return showWin(null, true);
+  const im = e.target.closest('[data-newsimg]'); if(im) im.classList.toggle('big');
+});
+/* cartel "Se sumó un nuevo integrante" al entrar: los que se sumaron desde tu última visita (máx. 3) */
+function showJoined(){
+  if(loggedIn || !newMembers.length) return;
+  let last = 0; try{ last = Number(localStorage.getItem('area51-lastvisit') || 0); }catch(e){}
+  const now = Date.now();
+  if(showJoined.done) return; showJoined.done = true;
+  try{ localStorage.setItem('area51-lastvisit-prev', String(last || now)); localStorage.setItem('area51-lastvisit', String(now)); }catch(e){}
+  const mine = card && card.name ? aliasName(card.name) : '';
+  let list = newMembers.filter(m => new Date(m.joined).getTime() > (last || now - 3 * 864e5) && m.alias !== mine).slice(0, 3);
+  if(!list.length) return;
+  let i = 0;
+  const step = () => {
+    if(i >= list.length) return; const m = list[i++], A = Number.isInteger(m.avatar) ? AVATARS[m.avatar] : null;
+    $('jAv').textContent = A ? A.e : '👽'; $('jAv').style.background = A ? A.c : '#3a3360';
+    $('jName').textContent = `¡Bienvenido/a, ${m.alias || 'tripulante'}! 👽`; $('jPv').textContent = m.pv ? `Compra sus marcianitos en ${m.pv}` : 'Ya es parte del club AREA 51';
+    $('joined').classList.add('show'); try{ sfx('bright'); }catch(e){}
+    setTimeout(() => { $('joined').classList.remove('show'); setTimeout(step, 700); }, 4200);
+  };
+  setTimeout(step, 2200);
+}
+$('joined').addEventListener('click', () => { $('joined').classList.remove('show'); const n = $('news'); if(n && !n.classList.contains('hidden')) n.scrollIntoView({behavior:'smooth', block:'start'}); });
+
+/* admin de Novedades */
+let nwImg = '';
+function nwRenderAdmin(){
+  const pv = $('nwPrev'); if(!pv) return;
+  pv.style.backgroundImage = nwImg ? `url("${nwImg.replace(/"/g, '')}")` : ''; pv.textContent = nwImg ? '' : '📰'; $('nwImgDel').classList.toggle('hidden', !nwImg);
+  const posts = Array.isArray(state.config.news) ? state.config.news : [];
+  $('nwList').innerHTML = posts.length ? posts.slice().sort((a, b) => (b.at || '').localeCompare(a.at || '')).map(n => `<div style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px">${n.img ? `<img src="${esc(n.img)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px">` : '<span style="font-size:24px">📰</span>'}<div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.pin ? '📌 ' : ''}${esc(n.t || '')}</b><small style="color:var(--muted)">${newsDate(n.at)}</small></div><button class="mini" data-nwpin="${esc(n.id)}" aria-label="Fijar">${n.pin ? '📌' : '📍'}</button><button class="mini" data-nwdel="${esc(n.id)}" aria-label="Borrar">🗑️</button></div>`).join('')
+    : '<p class="note" style="margin:0">Todavía no publicaste novedades.</p>';
+}
+$('nwFile').addEventListener('change', async () => {
+  const f = $('nwFile').files[0]; $('nwFile').value = ''; if(!f) return;
+  if(!sb || !loggedIn){ toast('⚠️ Necesitás Supabase conectado'); return; }
+  try{ toast('Subiendo imagen…'); const blob = await shrinkImage(f, 1100, 'image/jpeg'); const path = `novedad-${Date.now()}.jpg`;
+    const {error} = await sb.storage.from('premios').upload(path, blob, {contentType:'image/jpeg', cacheControl:'31536000'}); if(error) throw error;
+    nwImg = sb.storage.from('premios').getPublicUrl(path).data.publicUrl; nwRenderAdmin(); toast('🖼️ Imagen lista: ahora tocá Publicar');
+  }catch(e){ console.warn(e); toast('⚠️ No se pudo subir la imagen'); }
+});
+$('nwImgDel').addEventListener('click', () => { const old = prizePath(nwImg); nwImg = ''; nwRenderAdmin(); if(old && sb) sb.storage.from('premios').remove([old]).catch(() => {}); });
+$('nwPublish').addEventListener('click', () => {
+  const t = $('nwTitle').value.trim().slice(0, 70), b = $('nwText').value.trim().slice(0, 400);
+  if(!t){ toast('Poné un título'); return; }
+  const c = state.config; c.news = (Array.isArray(c.news) ? c.news : []).slice(-29);
+  c.news.push({id:Date.now().toString(36), t, b, img:nwImg, pin:$('nwPin').checked, at:new Date().toISOString()});
+  save(); pushConfig(); nwImg = ''; $('nwTitle').value = ''; $('nwText').value = ''; $('nwPin').checked = false; nwRenderAdmin(); renderNews(); toast('📰 ¡Novedad publicada!');
+});
+$('nwList').addEventListener('click', e => {
+  const c = state.config, del = e.target.closest('[data-nwdel]'), pin = e.target.closest('[data-nwpin]');
+  if(del){ const n = (c.news || []).find(x => x.id === del.dataset.nwdel); if(!n || !confirm(`¿Borrar "${n.t}"?`)) return;
+    c.news = c.news.filter(x => x !== n); const old = prizePath(n.img); if(old && sb) sb.storage.from('premios').remove([old]).catch(() => {}); }
+  else if(pin){ const n = (c.news || []).find(x => x.id === pin.dataset.nwpin); if(!n) return; n.pin = !n.pin; }
+  else return;
+  save(); pushConfig(); nwRenderAdmin(); renderNews();
+});
+setTimeout(() => { try{ nwRenderAdmin(); renderNews(); }catch(e){} }, 0);
+setTimeout(() => { if(!fetchNewMembers.done){ fetchNewMembers.done = true; fetchNewMembers(); } }, 5000);
+
+/* --- Anuncio del ganador: se muestra al abrir la web (para los que no están en el canal de WhatsApp) --- */
+async function sha(t){ try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('area51:' + t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24); }catch(e){ return ''; } }
+function winActive(){ const w = state.config.winAnn; return w && w.name && (!w.until || w.until >= dstr(new Date())) ? w : null; }
+const winSeenKey = 'area51-winseen';
+function renderWinBanner(){
+  const w = winActive(), el = $('winBanner'); if(!el) return;
+  el.classList.toggle('hidden', !w || $('shop').classList.contains('hidden') || !!(document.getElementById('news') && !$('news').classList.contains('hidden')));
+  if(w) $('winBannerTxt').innerHTML = `Terminó ${esc(w.title || 'el sorteo')} · ganó ${esc(w.name)}<small>Compraba sus marcianitos en ${esc(w.pv || 'un comercio de la Comarca')} · tocá para ver</small>`;
+}
+function typeWin(el, txt){ clearInterval(typeWin.t); let i = 0; el.textContent = ''; typeWin.t = setInterval(() => { el.textContent = txt.slice(0, ++i); if(i >= txt.length) clearInterval(typeWin.t); }, 28); }
+async function showWin(w, force){
+  w = w || winActive(); if(!w) return;
+  const A = Number.isInteger(w.avatar) ? AVATARS[w.avatar] : null;
+  $('winAv').textContent = A ? A.e : '👽'; $('winAv').style.background = A ? A.c : '#3a3360';
+  $('t-win').textContent = w.name;
+  $('winPv').innerHTML = `que compraba sus marcianitos en<br><b>🏪 ${esc(w.pv || 'un comercio de la Comarca')}</b>`;
+  $('winPrize').classList.toggle('hidden', !w.prize); $('winPrize').textContent = w.prize ? `🎁 Premio: ${w.prize}` : '';
+  let me = false; if(card && card.code && w.h) me = (await sha(card.code)) === w.h;
+  $('winMe').classList.toggle('hidden', !me);
+  $('winMe').innerHTML = me ? `🎉 ¡SOS VOS! ¡GANASTE!<br><span style="font-weight:700">Pedile a un adulto que nos escriba por WhatsApp para coordinar la entrega del premio.</span>` : '';
+  open('winOverlay');
+  typeWin($('winTag'), `▮ TRANSMISIÓN DEL AREA 51 ▮\nTERMINÓ ${(w.title || 'EL SORTEO').toUpperCase()}. EL GANADOR FUE…`);
+  setTimeout(() => { try{ confetti(); }catch(e){} }, 900);
+  if(!force) try{ localStorage.setItem(winSeenKey, w.id); }catch(e){}
+}
+function maybeShowWin(tries = 0){
+  const w = winActive(); renderWinBanner();
+  if(!w || loggedIn) return;
+  let seen = ''; try{ seen = localStorage.getItem(winSeenKey) || ''; }catch(e){}
+  if(seen === w.id) return;
+  const busy = OVERLAYS.some(id => $(id) && !$(id).classList.contains('hidden')) || $('shop').classList.contains('hidden');
+  if(busy){ if(tries < 40) setTimeout(() => maybeShowWin(tries + 1), 3000); return; }
+  setTimeout(() => { if(!OVERLAYS.some(id => $(id) && !$(id).classList.contains('hidden'))) showWin(w); else maybeShowWin(tries + 1); }, 1500);
+}
+$('winBanner').addEventListener('click', () => showWin(null, true));
+$('winOk').addEventListener('click', () => close('winOverlay'));
+function winAdmFill(){
+  const sel = $('winWho'); if(!sel) return; const cur = sel.value;
+  const list = (cards || []).slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'es'));
+  sel.innerHTML = '<option value="">— Elegí al tripulante —</option>' + list.map(c => `<option value="${esc(c.code)}">${esc(c.name)}${c.member_no ? ' · Nº ' + c.member_no : ''}</option>`).join('');
+  sel.value = cur;
+  if(!$('winUntil').value) $('winUntil').value = dstr(new Date(Date.now() + 15 * 864e5));
+  const w = state.config.winAnn;
+  $('winAdmState').textContent = w && w.name ? (winActive() ? `🟢 Publicado: ${w.name}${w.until ? ` (se ve hasta el ${dmy(w.until)})` : ''}` : `⚪ El anuncio de ${w.name} ya venció`) : '⚪ No hay ganador publicado';
+}
+function winPvOf(code){ const c = (cards || []).find(x => x.code === code); if(!c || !c.pv_home) return ''; let k = null; try{ k = resellers.find(x => x.code === c.pv_home); }catch(e){} return k ? k.name : ''; }
+$('winWho').addEventListener('change', () => { const pv = winPvOf($('winWho').value); if(pv) $('winPvTxt').value = pv; });
+async function winBuild(){
+  const code = $('winWho').value, c = (cards || []).find(x => x.code === code);
+  if(!c){ toast('Elegí al ganador de la lista'); return null; }
+  const until = $('winUntil').value || dstr(new Date(Date.now() + 15 * 864e5));
+  return {id:Date.now().toString(36), title:$('winTitle').value.trim().slice(0, 60), name:aliasName(c.name), avatar:Number.isInteger(c.avatar) ? c.avatar : null,
+    pv:$('winPvTxt').value.trim().slice(0, 60) || winPvOf(code), prize:$('winPrizeTxt').value.trim().slice(0, 80) || state.config.compPrize || '', until, h:await sha(c.code), at:new Date().toISOString()};
+}
+$('winPreview').addEventListener('click', async () => { const w = await winBuild(); if(w) showWin(w, true); });
+$('winPublish').addEventListener('click', async () => {
+  const w = await winBuild(); if(!w) return;
+  if(!confirm(`¿Publicar el ganador?\n\n🏆 ${w.name}\n🏪 ${w.pv || '(sin comercio)'}\n🎁 ${w.prize || '(sin premio)'}\n\nLo van a ver todos al abrir la web hasta el ${dmy(w.until)}.`)) return;
+  state.config.winAnn = w; save(); pushConfig(); winAdmFill(); renderWinBanner(); renderNews(); toast('📣 ¡Ganador publicado!'); confetti();
+});
+$('winRemove').addEventListener('click', () => {
+  if(!state.config.winAnn || !confirm('¿Quitar el anuncio del ganador?')) return;
+  state.config.winAnn = null; save(); pushConfig(); winAdmFill(); renderWinBanner(); renderNews(); toast('🗑️ Anuncio quitado');
 });
 
 /* --- Lista de clientes de cada comercio (para saber cómo se llaman y entregar premios) --- */
@@ -4770,7 +5052,7 @@ function openEnvelope(){
     markSeen(card.stickers.map(x => x.id));
     if(envWelcome){                              // bienvenida: directo a los helados
       markWelcome(); envWelcome = false; close('envOverlay');
-      setTimeout(() => document.querySelector('[aria-labelledby="t-combos"]').scrollIntoView({behavior:'smooth', block:'start'}), 350);
+      flavOpen(true); setTimeout(() => document.querySelector('[aria-labelledby="t-combos"]').scrollIntoView({behavior:'smooth', block:'start'}), 350);
       return;
     }
     renderCardBody(); open('cardOverlay');      // reemplaza el sobre por la tarjeta
@@ -4795,6 +5077,7 @@ const aliasName = n => { const w = (n || '').trim().split(/\s+/); if(!w[0]) retu
 function renderLiveBanner(){
   const on = !!(sb && state.config.liveOpen && state.config.liveRoom && !$('shop').classList.contains('hidden'));
   $('liveBanner').classList.toggle('hidden', !on);
+  try{ renderWinBanner(); }catch(e){}
 }
 async function pollLive(){
   if(!sb || document.visibilityState !== 'visible' || $('shop').classList.contains('hidden')) return;
@@ -8398,7 +8681,7 @@ $('welcomeGo').addEventListener('click', () => {
   markWelcome(); openCardOnLoad = false;
   const seen = new Set(seenIds()), fresh = card ? card.stickers.filter(x => !seen.has(x.id)) : [];
   if(fresh.length) showEnvelope(fresh);          // reemplaza la bienvenida por el sobre
-  else { close('welcomeOverlay'); setTimeout(() => document.querySelector('[aria-labelledby="t-combos"]').scrollIntoView({behavior:'smooth', block:'start'}), 350); }
+  else { close('welcomeOverlay'); flavOpen(true); setTimeout(() => document.querySelector('[aria-labelledby="t-combos"]').scrollIntoView({behavior:'smooth', block:'start'}), 350); }
 });
 
 /* --- Santi: credencial como imagen para mandar por WhatsApp --- */
