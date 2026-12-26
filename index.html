@@ -710,6 +710,15 @@ body.rp-lock{overflow:hidden}
 .joined.show{transform:translate(-50%,0)}
 .joined .jt{flex:1;min-width:0}.joined .jk{font-family:'Special Elite','Courier New',monospace;color:#39FF88;font-size:11.5px;letter-spacing:.5px}
 .joined b{display:block;font-size:16px}.joined small{color:#b9b0e8;font-weight:700}
+.mk-race{flex:1 1 100%;margin-top:10px;padding:10px 12px;border-radius:16px;background:rgba(124,247,255,.08);border:1px solid rgba(124,247,255,.35)}
+.mkr-h{font-family:var(--display);font-size:16px;color:#7CF7FF}.mkr-m{margin:4px 0 8px;font-size:13.5px;line-height:1.45}#myKiosk .mkr-m b{display:inline;font-size:inherit;color:#FFD23F}#myKiosk .mkr-row b{display:block}
+.mkr-track{display:flex;flex-direction:column;gap:5px}
+.mkr-row{display:grid;grid-template-columns:26px minmax(0,38%) 1fr;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#c9c3ee}
+.mkr-row .mkr-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkr-bar{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.08);margin-right:14px}
+.mkr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#3D7BFF,#7CF7FF)}
+.mkr-bar b{position:absolute;top:50%;transform:translate(-50%,-55%);font-size:14px}
+.mkr-row.me{color:#fff}.mkr-row.me .mkr-bar i{background:linear-gradient(90deg,#39FF88,#FFD23F)}.mkr-row.me .mkr-n{color:#FFD23F}
 .win-banner{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px 14px;border-radius:20px;border:2px solid #FFD23F;background:linear-gradient(135deg,rgba(255,210,63,.22),rgba(57,255,136,.14));color:#fff;font-weight:800;font-size:14px;text-align:left;cursor:pointer}
 .win-banner .wb-t{flex:1;min-width:0}.win-banner small{display:block;color:#ffe9a3;font-weight:700}
 .win-card{position:relative;max-width:380px;width:92%;margin:auto;padding:26px 20px 20px;border-radius:26px;background:radial-gradient(circle at 50% 0,#2a2160,#0b0726 70%);border:2px solid #FFD23F;box-shadow:0 0 40px rgba(255,210,63,.35);text-align:center;color:#fff}
@@ -3418,8 +3427,36 @@ function renderMyKiosk(k){
       <p>⭐ <b>2.</b> Por cada marcianito, 1 sticker. Con 5, <b class="y">¡te dan 1 GRATIS!</b></p>
       <p>✍️ <b>3.</b> Al completarlo anotá tu nombre <b>igual que en la web</b>${card && card.name ? `: <b class="g">${esc(card.name)}</b>` : ''} y dejalo en el kiosco.</p>
       <p>🏆 Te sumamos esos <b>5 stickers</b> a tu tarjeta para la competencia y los premios.</p>
-    </div>`;
+    </div>
+    <div class="mk-race hidden" id="mkRace"></div>`;
   el.classList.remove('hidden');
+  renderMkRace();
+}
+/* --- La nave de tu kiosco en la Carrera de Naves (sin mostrar premios ni cantidades) --- */
+let mkRaceData = null, mkRaceAt = 0;
+async function renderMkRace(){
+  const box = document.getElementById('mkRace'), c = state.config; if(!box) return;
+  if(!sb || !c.pvRaceOn || !myKiosk || !myKiosk.name){ box.classList.add('hidden'); return; }
+  if(!mkRaceData || Date.now() - mkRaceAt > 60000){
+    const {data, error} = await sb.rpc('get_pv_race', {p_code: null});
+    if(error || !Array.isArray(data)){ box.classList.add('hidden'); return; }
+    mkRaceData = data; mkRaceAt = Date.now();
+  }
+  const list = mkRaceData.map(x => ({name:x.name, units:Number(x.units) || 0})).sort((a, b) => b.units - a.units);
+  const i = list.findIndex(x => x.name === myKiosk.name); if(i < 0){ box.classList.add('hidden'); return; }
+  const me = list[i], lead = Math.max(1, list[0].units), ended = pvRaceEnded(), n = list.length;
+  const pos = list.filter(x => x.units > me.units).length + 1;
+  const kname = esc(me.name), gap = pos > 1 ? (list[pos - 2].units - me.units) / lead : 0;
+  let msg;
+  if(ended) msg = me.units ? `🏁 Terminó la carrera de esta temporada: la nave de <b>${kname}</b> llegó <b>${pos}°</b>. ¡Gracias por ayudarla con cada marcianito! 💚` : `🏁 Terminó la carrera de esta temporada. ¡En la próxima ayudá a que despegue la nave de <b>${kname}</b>!`;
+  else if(!me.units) msg = `🚀 La nave de <b>${kname}</b> todavía está en la plataforma. ¡Comprá tus marcianitos ahí y ayudala a despegar!`;
+  else if(pos === 1) msg = `🥇 ¡La nave de <b>${kname}</b> va <b>PRIMERA</b>! Seguí comprando tus marcianitos ahí para que mantenga el liderazgo esta temporada.`;
+  else msg = `🛸 La nave de <b>${kname}</b> va <b>${pos}°</b> de ${n}. ${gap < 0.12 ? '¡Está a nada de pasar a la de adelante! 🔥' : '¡Cada marcianito que comprás ahí la empuja hacia adelante!'} Seguí ayudándola para que gane la carrera esta temporada.`;
+  const show = list.slice(0, 5); if(i >= 5) show.push(me);
+  box.innerHTML = `<div class="mkr-h">🏁 Carrera de Naves${ended ? ' · terminada' : ' · esta temporada'}</div><p class="mkr-m">${msg}</p>
+    <div class="mkr-track">${show.map(x => { const p = list.filter(y => y.units > x.units).length + 1, w = x.units ? Math.max(6, Math.round(x.units / lead * 100)) : 0, mine = x === me;
+      return `<div class="mkr-row${mine ? ' me' : ''}"><span class="mkr-p">${p}°</span><span class="mkr-n">${esc(x.name)}</span><span class="mkr-bar"><i style="width:${w}%"></i><b style="left:${w}%">🛸</b></span></div>`; }).join('')}</div>`;
+  box.classList.remove('hidden');
 }
 var myKiosk = null, posList = [];
 try{ myKiosk = JSON.parse(localStorage.getItem('area51-mykiosk') || 'null'); posList = JSON.parse(localStorage.getItem('area51-pos') || '[]'); }catch(e){}
