@@ -688,6 +688,8 @@ body.rp-lock{overflow:hidden}
 .qnav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:#fff;font-weight:800;font-size:12.5px;cursor:pointer}
 .qnav button .qe{font-size:24px;line-height:1.1}.qnav button.hidden{display:none}
 .qnav button:active{transform:scale(.96)}
+.qnav button{position:relative}.qbadge{position:absolute;top:6px;right:10px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#FF2D78;color:#fff;font-size:12px;font-weight:900;line-height:20px;box-shadow:0 0 0 2px #0b0726,0 0 12px rgba(255,45,120,.7);animation:throb 1.4s ease-in-out infinite}
+.ni-new{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#FF2D78;color:#fff;font-size:10.5px;font-weight:900;vertical-align:middle;letter-spacing:.5px}
 .news{margin-top:26px}.news h2{margin-bottom:8px}
 .news-list{display:flex;flex-direction:column;gap:10px}
 .news-item{border:1.5px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
@@ -2858,9 +2860,10 @@ function renderCloudCrew(){
         <button class="x" data-cdel="${c.code}" aria-label="Borrar tarjeta de ${esc(c.name)}" style="width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted)">✕</button></div>
       <div class="stars">${[0,1,2,3,4].map(i => act[i] ? `<span class="f" title="#${act[i].id}">⭐</span>` : '<span></span>').join('')}${act.length > 5 ? `<b style="align-self:center">+${act.length-5}</b>` : ''}</div>
       ${vs.length ? `<p class="note" style="color:var(--green);font-weight:800">🎟️ ${vs.length} vale${vs.length===1?'':'s'} listo${vs.length===1?'':'s'} para usar</p>` : ''}
-      ${act.length >= 5 ? '<p class="note" style="color:var(--yellow);font-weight:800">🎟️ Tarjeta completa: puede canjear desde su celular</p>' : ''}
+      ${act.length >= 5 ? `<p class="note" style="color:var(--yellow);font-weight:800">🎟️ Tiene ${act.length} stickers sin canjear: puede pedir ${Math.floor(act.length / 5)} gratis desde su celular</p><button class="mini gift" style="width:100%;margin-bottom:8px" data-ckdone="${c.code}" data-n="${Math.floor(act.length / 5)}">🏪 Ya se los dieron en el kiosco · marcar como canjeados</button>` : ''}
       <div class="row">
         <button class="mini" data-cstick="${c.code}">+1 sticker</button>
+        <button class="mini" data-ckcard="${c.code}">🏪 + cartón ya canjeado</button>
         <button class="mini" data-crace="${c.code}">🏁 + en persona</button>
         <button class="mini" data-cgift="${c.code}">🎁 +1 sobre</button>
         ${mem ? `<button class="mini" data-cwelcome="${c.code}">🎟️ Mandar bienvenida</button>` : `<button class="mini" data-cwelcome="${c.code}">📤 Mandar tarjeta</button>`}
@@ -2949,6 +2952,23 @@ $('crewList').addEventListener('click', async e => {
       const {error} = await sb.from('cards').update({hide_rank: t.dataset.h !== '1'}).eq('code', t.dataset.chide);
       toast(error ? '⚠️ No se pudo cambiar' : (t.dataset.h !== '1' ? '🙈 Oculto del ranking' : '👁️ Visible en el ranking'));
       fetchRace();
+    } else if(t.dataset.ckdone){
+      const c = cards.find(x => x.code === t.dataset.ckdone); if(!c) return;
+      const act = (c.stickers || []).filter(x => !x.redeemed_at).sort((a, b) => a.id - b.id), max = Math.floor(act.length / 5);
+      const n = Math.round(Number(prompt(`${c.name} tiene ${act.length} stickers sin canjear (${max} cartón${max === 1 ? '' : 'es'} completo${max === 1 ? '' : 's'}).\n\n¿Cuántos cartones ya le canjearon en el kiosco (le dieron el marcianito gratis)?\n\nEsos stickers siguen contando para la competencia, pero ya no puede pedir el gratis por la web.`, String(max))));
+      if(!n || n < 1) return;
+      const ids = act.slice(0, Math.min(max, n) * 5).map(x => x.id);
+      const {error} = await sb.from('stickers').update({redeemed_at:new Date().toISOString()}).in('id', ids).is('redeemed_at', null);
+      toast(error ? '⚠️ No se pudo marcar' : `✅ ${ids.length} stickers marcados como canjeados en el kiosco`);
+      fetchCards(); return;
+    } else if(t.dataset.ckcard){
+      const c = cards.find(x => x.code === t.dataset.ckcard); if(!c) return;
+      const n = Math.round(Number(prompt(`¿Cuántos cartones completos dejó ${c.name} en el kiosco? (ya le dieron el marcianito gratis allá)\n\nCada cartón suma 5 stickers a la competencia, ya canjeados.`, '1')));
+      if(!n || n < 1 || n > 20) return;
+      const now = new Date().toISOString();
+      const {error} = await sb.from('stickers').insert(Array.from({length:n * 5}, () => ({card_code:c.code, redeemed_at:now})));
+      toast(error ? '⚠️ No se pudo cargar' : `🏪 ${n} cartón${n === 1 ? '' : 'es'} cargado${n === 1 ? '' : 's'}: +${n * 5} stickers para la competencia`);
+      fetchCards(); return;
     } else if(t.dataset.cstick){
       const {error} = await sb.from('stickers').insert({card_code:t.dataset.cstick});
       toast(error ? '⚠️ No se pudo sumar el sticker' : '⭐ Sticker sumado. Le llega en un sobre al abrir la web');
@@ -3919,8 +3939,9 @@ async function fetchNewMembers(){
 function renderNews(){
   const c = state.config, w = winActive(), posts = (Array.isArray(c.news) ? c.news : []).slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.at || '').localeCompare(a.at || ''));
   const items = [];
-  if(w) items.push(`<div class="news-item win" role="button" tabindex="0" data-newswin="1"><div class="ni-b"><b>🏆 Terminó ${esc(w.title || 'el sorteo')}: ¡ganó ${esc(w.name)}!</b><p>Compraba sus marcianitos en 🏪 ${esc(w.pv || 'un comercio de la Comarca')}.${w.prize ? `\n🎁 Premio: ${esc(w.prize)}` : ''}</p><div class="ni-d">${newsDate(w.at)} · tocá para ver</div></div></div>`);
-  posts.forEach(n => items.push(`<div class="news-item${n.pin ? ' pin' : ''}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" data-newsimg="1">` : ''}<div class="ni-b"><b>${n.pin ? '📌 ' : ''}${esc(n.t || '')}</b>${n.b ? `<p>${esc(n.b)}</p>` : ''}<div class="ni-d">${newsDate(n.at)}</div></div></div>`));
+  const seen = newsSeenAt(), NEW = d => d && Date.parse(d) > seen ? '<span class="ni-new">NUEVO</span>' : '';
+  if(w) items.push(`<div class="news-item win" role="button" tabindex="0" data-newswin="1"><div class="ni-b"><b>🏆 Terminó ${esc(w.title || 'el sorteo')}: ¡ganó ${esc(w.name)}!${NEW(w.at)}</b><p>Compraba sus marcianitos en 🏪 ${esc(w.pv || 'un comercio de la Comarca')}.${w.prize ? `\n🎁 Premio: ${esc(w.prize)}` : ''}</p><div class="ni-d">${newsDate(w.at)} · tocá para ver</div></div></div>`);
+  posts.forEach(n => items.push(`<div class="news-item${n.pin ? ' pin' : ''}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" data-newsimg="1">` : ''}<div class="ni-b"><b>${n.pin ? '📌 ' : ''}${esc(n.t || '')}${NEW(n.at)}</b>${n.b ? `<p>${esc(n.b)}</p>` : ''}<div class="ni-d">${newsDate(n.at)}</div></div></div>`));
   const shown = newsAll ? items : items.slice(0, 3);
   $('newsList').innerHTML = shown.join('');
   $('newsMore').classList.toggle('hidden', items.length <= 3);
@@ -3930,7 +3951,35 @@ function renderNews(){
   $('nmStrip').innerHTML = newMembers.map(m => `<div class="nm${new Date(m.joined).getTime() > last ? ' new' : ''}">${avHTML(m.avatar, 'sm') || '<span class="av sm">👽</span>'}${esc(m.alias || 'Tripulante')}<small>${m.pv ? '🏪 ' + esc(m.pv) : newsDate(m.joined)}</small></div>`).join('');
   $('news').classList.toggle('hidden', !items.length && !newMembers.length);
   try{ renderWinBanner(); }catch(e){}
+  newsBadge();
 }
+/* --- Aviso de novedades: circulito en el botón 📰 y en el ícono de la app instalada --- */
+function newsSeenAt(){
+  let v = 0; try{ v = Number(localStorage.getItem('area51-newsseen') || 0); }catch(e){}
+  if(!v){ v = Date.now() - 7 * 864e5; try{ localStorage.setItem('area51-newsseen', String(v)); }catch(e){} }   // primera vez: lo de la última semana cuenta como nuevo
+  return v;
+}
+function newsUnseen(){
+  const seen = newsSeenAt(), c = state.config, w = winActive();
+  return (Array.isArray(c.news) ? c.news : []).filter(n => n.at && Date.parse(n.at) > seen).length + (w && w.at && Date.parse(w.at) > seen ? 1 : 0);
+}
+function newsBadge(){
+  const n = loggedIn ? 0 : newsUnseen(), b = document.querySelector('#qnav [data-go="news"]'); if(!b) return;
+  let dot = b.querySelector('.qbadge');
+  if(n && !dot){ dot = document.createElement('span'); dot.className = 'qbadge'; b.appendChild(dot); }
+  if(dot){ if(n) dot.textContent = n > 9 ? '9+' : n; else dot.remove(); }
+  try{ if('setAppBadge' in navigator){ n ? navigator.setAppBadge(n).catch(() => {}) : navigator.clearAppBadge().catch(() => {}); } }catch(e){}
+}
+function newsMarkSeen(){
+  if(!newsUnseen()) return;
+  try{ localStorage.setItem('area51-newsseen', String(Date.now())); }catch(e){}
+  setTimeout(() => { newsBadge(); }, 50);     // los carteles "NUEVO" quedan hasta la próxima vez que entre
+}
+try{
+  let tm = null;
+  const io = new IntersectionObserver(es => es.forEach(e => { clearTimeout(tm); if(e.isIntersecting) tm = setTimeout(newsMarkSeen, 1800); }), {threshold:.35});
+  io.observe($('news'));
+}catch(e){}
 $('newsMore').addEventListener('click', () => { newsAll = !newsAll; renderNews(); });
 $('newsList').addEventListener('click', e => {
   if(e.target.closest('[data-newswin]')) return showWin(null, true);
